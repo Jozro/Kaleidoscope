@@ -1,4 +1,5 @@
-import { Heart, MessageCircle } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, Heart, MessageCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PostComments } from "@/components/social/PostComments";
 import { formatPostTimestamp, getInitials } from "@/data/mockSocialData";
@@ -12,7 +13,9 @@ interface PostCardProps {
 }
 
 export function PostCard({ post, onToggleLike, onAddComment }: PostCardProps) {
+  const [commentsOpen, setCommentsOpen] = useState(false);
   const formattedDate = formatPostTimestamp(post.createdAt);
+  const commentCount = post.comments.length;
 
   return (
     <article className="surface-card p-4 sm:p-5">
@@ -65,16 +68,36 @@ export function PostCard({ post, onToggleLike, onAddComment }: PostCardProps) {
           <span className="tabular-nums">({post.likesCount})</span>
         </button>
 
-        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+        <button
+          type="button"
+          onClick={() => setCommentsOpen((open) => !open)}
+          aria-expanded={commentsOpen}
+          aria-controls={`comentarios-${post.id}`}
+          className={cn(
+            "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
+            commentsOpen
+              ? "bg-muted text-foreground"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          )}
+        >
           <MessageCircle className="h-4 w-4" />
-          <span className="tabular-nums">
-            {post.comments.length}{" "}
-            {post.comments.length === 1 ? "comentario" : "comentarios"}
-          </span>
-        </span>
+          <span className="tabular-nums">{commentCount}</span>
+          <span>{commentCount === 1 ? "comentario" : "comentarios"}</span>
+          <ChevronDown
+            className={cn(
+              "h-3.5 w-3.5 transition-transform duration-300",
+              commentsOpen && "rotate-180",
+            )}
+          />
+        </button>
       </div>
 
-      <PostComments postId={post.id} comments={post.comments} onAddComment={onAddComment} />
+      <PostComments
+        postId={post.id}
+        comments={post.comments}
+        open={commentsOpen}
+        onAddComment={onAddComment}
+      />
     </article>
   );
 }

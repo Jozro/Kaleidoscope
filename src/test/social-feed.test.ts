@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   CURRENT_STUDENT,
   INITIAL_POSTS,
+  MAX_VISIBLE_COMMENTS,
   addCommentToPost,
   createPostRecord,
+  getVisibleComments,
   sortPostsChronologically,
   togglePostLike,
 } from "@/data/mockSocialData";
+import type { PostComment } from "@/types/social";
 
 describe("Red social educativa — lógica del feed", () => {
   it("ordena las publicaciones cronológicamente con las más recientes primero", () => {
@@ -58,5 +61,21 @@ describe("Red social educativa — lógica del feed", () => {
     expect(updated[2]?.comments.length).toBe(1);
     expect(updated[2]?.comments[0]?.authorName).toBe(CURRENT_STUDENT.fullName);
     expect(updated[2]?.comments[0]?.content).toBe("Yo tengo el diagrama del punto 3.");
+  });
+
+  it("muestra solo los dos primeros comentarios por defecto y todos al desplegar", () => {
+    const comments: PostComment[] = [
+      { id: "c1", authorName: "Sofía Navarro", content: "Uno", createdAt: "2026-12-05T19:05:00.000Z" },
+      { id: "c2", authorName: "Camila Morales Vega", content: "Dos", createdAt: "2026-12-05T19:22:00.000Z" },
+      { id: "c3", authorName: "Mateo Herrera Ríos", content: "Tres", createdAt: "2026-12-05T19:48:00.000Z" },
+    ];
+
+    expect(MAX_VISIBLE_COMMENTS).toBe(2);
+    expect(getVisibleComments(comments, false).map((comment) => comment.id)).toEqual(["c1", "c2"]);
+    expect(getVisibleComments(comments, true).map((comment) => comment.id)).toEqual([
+      "c1",
+      "c2",
+      "c3",
+    ]);
   });
 });

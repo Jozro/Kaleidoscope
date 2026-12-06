@@ -3,9 +3,17 @@ import avatarMateo from "@/assets/avatar-mateo.jpg";
 import avatarSofia from "@/assets/avatar-sofia.jpg";
 import postLab from "@/assets/post-lab.jpg";
 import postLibrary from "@/assets/post-library.jpg";
-import type { Post, StudentProfile } from "@/types/social";
+import type { Post, PostComment, StudentProfile } from "@/types/social";
 
 export const STORAGE_KEY = "aulared.feed.posts.v1";
+
+// Máximo de comentarios que se muestran antes de ofrecer ver los restantes.
+export const MAX_VISIBLE_COMMENTS = 2;
+
+export function getVisibleComments(comments: PostComment[], showAll: boolean): PostComment[] {
+  if (showAll) return comments;
+  return comments.slice(0, MAX_VISIBLE_COMMENTS);
+}
 
 // Perfil simulado del estudiante con sesión iniciada (listo para reemplazar por autenticación real).
 export const CURRENT_STUDENT: StudentProfile = {
@@ -42,6 +50,12 @@ export const INITIAL_POSTS: Post[] = [
         authorName: "Camila Morales Vega",
         content: "Se ve súper ordenado el montaje, mañana paso a verlo.",
         createdAt: "2026-12-05T19:22:00.000Z",
+      },
+      {
+        id: "comment-4",
+        authorName: "Sofía Navarro",
+        content: "Si necesitan el osciloscopio del laboratorio 2, está libre el jueves.",
+        createdAt: "2026-12-05T19:48:00.000Z",
       },
     ],
   },
