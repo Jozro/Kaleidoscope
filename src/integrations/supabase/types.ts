@@ -19,25 +19,41 @@ export type Database = {
           blocked: boolean
           changed_at: string
           changed_by: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
           user_id: string
+          verification_status: string
         }
         ComputedFields: never
         Insert: {
           blocked?: boolean
           changed_at?: string
           changed_by?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           user_id: string
+          verification_status?: string
         }
         Update: {
           blocked?: boolean
           changed_at?: string
           changed_by?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           user_id?: string
+          verification_status?: string
         }
         Relationships: [
           {
             foreignKeyName: "account_status_changed_by_fkey"
             columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_status_reviewed_by_fkey"
+            columns: ["reviewed_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -161,6 +177,8 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
+          institution: string
+          relation_with_student: string | null
           school_id: string
           username: string
         }
@@ -170,7 +188,9 @@ export type Database = {
           created_at?: string
           full_name: string
           id: string
-          school_id: string
+          institution?: string
+          relation_with_student?: string | null
+          school_id?: string
           username: string
         }
         Update: {
@@ -178,6 +198,8 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
+          institution?: string
+          relation_with_student?: string | null
           school_id?: string
           username?: string
         }
@@ -207,6 +229,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_moderate: { Args: { _user_id: string }; Returns: boolean }
+      can_publish: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -218,7 +242,15 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
-      app_role: "STUDENT" | "ADMIN"
+      app_role:
+        | "student"
+        | "admin"
+        | "teacher"
+        | "father"
+        | "mother"
+        | "legal_representative"
+        | "family_member"
+        | "other"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -346,7 +378,16 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["STUDENT", "ADMIN"],
+      app_role: [
+        "student",
+        "admin",
+        "teacher",
+        "father",
+        "mother",
+        "legal_representative",
+        "family_member",
+        "other",
+      ],
     },
   },
 } as const

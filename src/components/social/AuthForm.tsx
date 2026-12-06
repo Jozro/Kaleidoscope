@@ -5,9 +5,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InstitutionHeader } from "./InstitutionHeader";
 import { supabase } from "@/integrations/supabase/client";
-import { loginSchema, signupSchema } from "@/lib/social-schemas";
+import {
+  institution,
+  isGuardian,
+  loginSchema,
+  profileLabels,
+  relationLabels,
+  signupSchema,
+} from "@/lib/social-schemas";
+import { PROFILE_ROLES, type ProfileRole } from "@/types/social";
+
+const inputClass =
+  "mt-1.5 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring";
+
 export function AuthForm() {
   const [signup, setSignup] = useState(false);
+  const [profileType, setProfileType] = useState<ProfileRole>("student");
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -43,20 +56,28 @@ export function AuthForm() {
           password: d.password,
           options: {
             emailRedirectTo: window.location.origin,
-            data: { full_name: d.fullName, username: d.username, school_id: d.schoolId },
+            data: {
+              full_name: d.fullName,
+              username: d.username,
+              school_id: d.profileType === "student" ? d.schoolId : "",
+              profile_type: d.profileType,
+              relation_with_student: isGuardian(d.profileType)
+                ? d.relationWithStudent
+                : undefined,
+            },
           },
         });
         setMessage(
           error
             ? "No se pudo completar el registro. Revisa si el correo, usuario o School ID ya está registrado."
-            : "Revisa tu correo y confirma tu cuenta antes de iniciar sesión.",
+            : "Cuenta creada. Confirma tu correo; después un administrador deberá aprobar tu perfil antes de que puedas entrar.",
         );
       } else {
         const d = loginSchema.parse(values);
         const { error } = await supabase.auth.signInWithPassword(d);
         if (error) {
           setMessage(
-            "No se pudo iniciar sesión. Revisa tus datos, confirma tu correo o consulta si tu cuenta está bloqueada.",
+            "No se pudo iniciar sesión. Revisa tus datos, confirma tu correo o consulta el estado de tu cuenta.",
           );
           return;
         }
@@ -85,6 +106,28 @@ export function AuthForm() {
               <form onSubmit={submit} className="mt-6 space-y-4">
                 {signup && (
                   <>
+                    <div>
+                      <label htmlFor="auth-profileType" className="text-sm font-medium">
+                        Tipo de perfil
+                      </label>
+                      <select
+                        id="auth-profileType"
+                        name="profileType"
+                        className={inputClass}
+                        value={profileType}
+                        onChange={(e) => setProfileType(e.target.value as ProfileRole)}
+                      >
+                        {PROFILE_ROLES.map((role) => (
+                          <option key={role} value={role}>
+                            {profileLabels[role]}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        Toda solicitud queda pendiente de aprobación, incluidos docentes y
+                        administradores.
+                      </p>
+                    </div>
                     <Field
                       name="fullName"
                       label="Nombre completo"
@@ -97,7 +140,30 @@ export function AuthForm() {
                       autoComplete="username"
                       maxLength={30}
                     />
-                    <Field name="schoolId" label="School ID" maxLength={40} />
+                    {profileType === "student" && (
+                      <Field name="schoolId" label="School ID" maxLength={40} />
+                    )}
+                    {isGuardian(profileType) && (
+                      <div>
+                        <label htmlFor="auth-relation" className="text-sm font-medium">
+                          Relación con el estudiante
+                        </label>
+                        <select id="auth-relation" name="relationWithStudent" className={inputClass} required>
+                          <option value="">Selecciona una relación</option>
+                          {Object.entries(relationLabels).map(([value, label]) => (
+                            <option key={value} value={value}>
+                              {label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                    <div>
+                      <label htmlFor="auth-institution" className="text-sm font-medium">
+                        Institución educativa
+                      </label>
+                      <Input id="auth-institution" value={institution} readOnly className="mt-1.5" />
+                    </div>
                   </>
                 )}
                 <Field
@@ -115,19 +181,13 @@ export function AuthForm() {
                   minLength={signup ? 8 : 1}
                   maxLength={128}
                 />
-                {signup && (
-                  <p className="text-xs text-muted-foreground">
-                    Todos los registros reciben el rol de estudiante. El School ID no sustituye la
-                    validación de la institución.
-                  </p>
-                )}
                 {message && (
                   <p role="status" className="text-sm text-foreground">
                     {message}
                   </p>
                 )}
                 <Button className="w-full" disabled={busy}>
-                  {busy ? "Procesando…" : signup ? "Registrarme" : "Entrar"}
+                  {busy ? "Procesando…" : signup ? "Enviar solicitud" : "Entrar"}
                 </Button>
               </form>
               <div className="mt-5 flex flex-col gap-3 text-center text-sm">
@@ -161,10 +221,10 @@ export function AuthForm() {
 function Field({ label, ...props }: React.ComponentProps<typeof Input> & { label: string }) {
   return (
     <div>
-      <label htmlFor={`auth-${props.name}`} className="mb-1.5 block text-sm font-medium">
+      <label htmlFor={`auth-${props.name}`} className="text-sm font-medium">
         {label}
       </label>
-      <Input id={`auth-${props.name}`} required {...props} />
+      <Input id={`auth-${props.name}`} className="mt-1.5" required {...props} />
     </div>
   );
 }

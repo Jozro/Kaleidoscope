@@ -3,6 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { getInitials } from "@/data/mockSocialData";
 import { usePrivateImage } from "@/hooks/use-private-image";
+import { profileLabels } from "@/lib/social-schemas";
 import type { StudentProfile } from "@/types/social";
 
 interface ProfileSidebarCardProps {
@@ -13,7 +14,7 @@ interface ProfileSidebarCardProps {
 export function ProfileSidebarCard({ student, onOpenProfile }: ProfileSidebarCardProps) {
   const avatarUrl = usePrivateImage(student.avatarUrl);
   return (
-    <aside aria-label="Perfil del estudiante" className="surface-card p-4">
+    <aside aria-label="Perfil del usuario" className="surface-card p-4">
       <button
         type="button"
         onClick={onOpenProfile}
@@ -25,19 +26,22 @@ export function ProfileSidebarCard({ student, onOpenProfile }: ProfileSidebarCar
             {getInitials(student.fullName)}
           </AvatarFallback>
         </Avatar>
-
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-[15px] font-semibold tracking-tight text-foreground group-hover:text-primary">
             {student.fullName}
           </h2>
           <p className="truncate text-xs text-muted-foreground">{student.username}</p>
-          <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-            <IdCard className="h-3.5 w-3.5 shrink-0 text-muted-foreground/80" />
-            <span className="truncate font-medium text-foreground/80">{student.schoolId}</span>
+          <p className="mt-1.5 text-xs font-medium text-primary">
+            {profileLabels[student.profileType]}
           </p>
+          {student.profileType === "student" && (
+            <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <IdCard className="h-3.5 w-3.5 shrink-0 text-muted-foreground/80" />
+              <span className="truncate font-medium text-foreground/80">{student.schoolId}</span>
+            </p>
+          )}
         </div>
       </button>
-
       <div className="mt-3.5 border-t border-border/80 pt-3">
         <Button
           type="button"

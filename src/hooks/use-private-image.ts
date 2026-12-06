@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 export function usePrivateImage(path: string | undefined) {
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState<string>();
   useEffect(() => {
-    setUrl("");
+    setUrl(undefined);
     if (!path) return;
     if (!/^[0-9a-f-]{36}\//.test(path)) {
       setUrl(path);

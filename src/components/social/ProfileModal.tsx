@@ -1,4 +1,4 @@
-import { Building2, IdCard, AtSign } from "lucide-react";
+import { Building2, IdCard, AtSign, UserRound, UsersRound } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { getInitials } from "@/data/mockSocialData";
 import { usePrivateImage } from "@/hooks/use-private-image";
+import { isGuardian, profileLabels, relationLabels } from "@/lib/social-schemas";
 import type { StudentProfile } from "@/types/social";
 
 interface ProfileModalProps {
@@ -22,6 +23,7 @@ interface ProfileModalProps {
 
 export function ProfileModal({ student, open, onOpenChange, onEdit }: ProfileModalProps) {
   const avatarUrl = usePrivateImage(student.avatarUrl);
+  const relation = student.relationWithStudent as keyof typeof relationLabels | null;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-card sm:max-w-md">
@@ -36,34 +38,20 @@ export function ProfileModal({ student, open, onOpenChange, onEdit }: ProfileMod
             {student.fullName}
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
-            Información del estudiante
+            {profileLabels[student.profileType]}
           </DialogDescription>
         </DialogHeader>
-
         <dl className="mt-2 divide-y divide-border/80 rounded-lg border border-border/80 bg-muted/40">
-          <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-            <dt className="flex items-center gap-2 text-muted-foreground">
-              <AtSign className="h-4 w-4 shrink-0" />
-              Nombre de usuario
-            </dt>
-            <dd className="font-medium text-foreground">{student.username}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-            <dt className="flex items-center gap-2 text-muted-foreground">
-              <IdCard className="h-4 w-4 shrink-0" />
-              School ID
-            </dt>
-            <dd className="font-medium text-foreground">{student.schoolId}</dd>
-          </div>
-          <div className="flex items-start justify-between gap-4 px-4 py-3 text-sm">
-            <dt className="flex shrink-0 items-center gap-2 text-muted-foreground">
-              <Building2 className="h-4 w-4 shrink-0" />
-              Institución
-            </dt>
-            <dd className="text-right font-medium text-foreground">{student.institution}</dd>
-          </div>
+          <Row icon={<AtSign className="h-4 w-4" />} label="Nombre de usuario" value={student.username} />
+          <Row icon={<UserRound className="h-4 w-4" />} label="Tipo de perfil" value={profileLabels[student.profileType]} />
+          {student.profileType === "student" && student.schoolId && (
+            <Row icon={<IdCard className="h-4 w-4" />} label="School ID" value={student.schoolId} />
+          )}
+          {isGuardian(student.profileType) && relation && (
+            <Row icon={<UsersRound className="h-4 w-4" />} label="Relación" value={relationLabels[relation]} />
+          )}
+          <Row icon={<Building2 className="h-4 w-4" />} label="Institución" value={student.institution} />
         </dl>
-
         <DialogFooter className="mt-2 sm:justify-end">
           {onEdit && (
             <Button type="button" onClick={onEdit}>
@@ -76,5 +64,16 @@ export function ProfileModal({ student, open, onOpenChange, onEdit }: ProfileMod
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+function Row({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <div className="flex items-start justify-between gap-4 px-4 py-3 text-sm">
+      <dt className="flex shrink-0 items-center gap-2 text-muted-foreground">
+        {icon}
+        {label}
+      </dt>
+      <dd className="text-right font-medium text-foreground">{value}</dd>
+    </div>
   );
 }

@@ -1,3 +1,17 @@
+export const PROFILE_ROLES = [
+  "student",
+  "teacher",
+  "admin",
+  "father",
+  "mother",
+  "legal_representative",
+  "family_member",
+  "other",
+] as const;
+
+export type ProfileRole = (typeof PROFILE_ROLES)[number];
+export type VerificationStatus = "pending" | "approved" | "rejected" | "suspended";
+
 export interface StudentProfile {
   id: string;
   fullName: string;
@@ -5,6 +19,8 @@ export interface StudentProfile {
   schoolId: string;
   institution: string;
   avatarUrl: string;
+  profileType: ProfileRole;
+  relationWithStudent: string | null;
 }
 
 export interface PostComment {

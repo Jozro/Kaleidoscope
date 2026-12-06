@@ -15,6 +15,20 @@
       "when": 1796531434680,
       "tag": "0001_restrict_social_table_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796540912756,
+      "tag": "0002_expand_profile_role_types",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796540955659,
+      "tag": "0003_add_account_verification_and_role_permissions",
+      "breakpoints": true
     }
   ]
 }

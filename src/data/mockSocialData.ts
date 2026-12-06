@@ -23,6 +23,8 @@ export const CURRENT_STUDENT: StudentProfile = {
   schoolId: "NSMM-2026-0418",
   institution: "Institución Educativa Normal Superior Montes de María",
   avatarUrl: avatarCamila,
+  profileType: "student",
+  relationWithStudent: null,
 };
 
 // Publicaciones de ejemplo ordenadas cronológicamente (más recientes primero).

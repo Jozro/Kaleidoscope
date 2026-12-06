@@ -1,6 +1,10 @@
 import { createFileRoute, redirect, Outlet } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { getAccount } from "@/lib/social.functions";
+import { InstitutionHeader } from "@/components/social/InstitutionHeader";
+import { Button } from "@/components/ui/button";
+import { profileLabels, statusLabels } from "@/lib/social-schemas";
+
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
@@ -26,15 +30,33 @@ export const Route = createFileRoute("/_authenticated")({
 });
 function AccessLayout() {
   const a = Route.useLoaderData();
-  return a.blocked ? (
-    <div className="mx-auto max-w-md p-8">
-      <h1 className="text-xl font-semibold">Tu cuenta está bloqueada</h1>
-      <p className="mt-3 text-sm">Contacta con la institución para revisar tu acceso.</p>
-      <button className="mt-4 text-primary" onClick={() => void supabase.auth.signOut()}>
-        Cerrar sesión
-      </button>
+  if (a.status === "approved" && !a.blocked) return <Outlet />;
+  const message = a.blocked
+    ? "Tu cuenta está bloqueada. Contacta con la institución para revisar tu acceso."
+    : a.status === "pending"
+      ? "Tu cuenta está pendiente de verificación. Un administrador de Aula Conecta debe revisar y aprobar tu perfil antes de que puedas acceder al contenido de la comunidad"
+      : a.status === "rejected"
+        ? "Tu solicitud de acceso fue rechazada. Contacta con la institución si necesitas revisarla."
+        : "Tu cuenta está suspendida. Contacta con la institución para revisar tu acceso.";
+  return (
+    <div className="min-h-screen bg-background">
+      <InstitutionHeader />
+      <main className="mx-auto max-w-md px-4 py-12">
+        <section className="surface-card p-6 text-center sm:p-8">
+          <p className="text-xs font-medium text-primary">{profileLabels[a.role]}</p>
+          <h1 className="mt-2 text-2xl font-semibold">{statusLabels[a.status]}</h1>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{message}</p>
+          <p className="mt-4 text-sm font-medium">{a.student.fullName}</p>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-6"
+            onClick={() => void supabase.auth.signOut()}
+          >
+            Cerrar sesión
+          </Button>
+        </section>
+      </main>
     </div>
-  ) : (
-    <Outlet />
   );
 }

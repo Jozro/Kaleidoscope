@@ -1,7 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { commentSchema, editProfileSchema, idSchema, postSchema } from "./social-schemas";
+import {
+  commentSchema,
+  editProfileSchema,
+  idSchema,
+  isGuardian,
+  isModerator,
+  postSchema,
+  profileTypeSchema,
+  verificationStatusSchema,
+} from "./social-schemas";
+import type { ProfileRole, VerificationStatus } from "@/types/social";
 
 export const getAccount = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -25,8 +35,8 @@ export const publishPost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(postSchema)
   .handler(async ({ context, data }) => {
-    const { requireActive, uploadPhoto } = await import("./social.server");
-    await requireActive(context.supabase, context.userId);
+    const { requireCanPublish, uploadPhoto } = await import("./social.server");
+    await requireCanPublish(context.supabase, context.userId);
     const imagePath = data.photo
       ? await uploadPhoto(context.supabase, context.userId, data.photo)
       : null;
@@ -55,8 +65,8 @@ export const setLike = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(idSchema.extend({ liked: z.boolean() }))
   .handler(async ({ context, data }) => {
-    const { requireActive } = await import("./social.server");
-    await requireActive(context.supabase, context.userId);
+    const { requireCanPublish } = await import("./social.server");
+    await requireCanPublish(context.supabase, context.userId);
     const result = data.liked
       ? await context.supabase
           .from("likes")
@@ -78,6 +88,10 @@ export const saveProfile = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { requireActive, uploadPhoto } = await import("./social.server");
     const a = await requireActive(context.supabase, context.userId);
+    if (a.role === "student" && data.schoolId.length < 2)
+      throw new Error("Escribe tu School ID.");
+    if (isGuardian(a.role) && !data.relationWithStudent)
+      throw new Error("Selecciona tu relación con el estudiante.");
     const path = data.photo
       ? await uploadPhoto(context.supabase, context.userId, data.photo)
       : null;
@@ -86,7 +100,8 @@ export const saveProfile = createServerFn({ method: "POST" })
       .update({
         full_name: data.fullName,
         username: data.username,
-        school_id: data.schoolId,
+        school_id: a.role === "student" ? data.schoolId : a.student.schoolId,
+        relation_with_student: isGuardian(a.role) ? (data.relationWithStudent ?? null) : null,
         ...(path ? { avatar_path: path } : {}),
       })
       .eq("id", context.userId);
@@ -110,7 +125,7 @@ export const deleteContent = createServerFn({ method: "POST" })
         .select("author_id")
         .eq("id", data.id)
         .single();
-      if (error || !row || !(a.role === "ADMIN" || row.author_id === context.userId))
+      if (error || !row || !(isModerator(a.role) || row.author_id === context.userId))
         throw new Error("No puedes eliminar este comentario.");
       const result = await context.supabase.from("comments").delete().eq("id", data.id);
       if (result.error) throw new Error("No se pudo eliminar.");
@@ -123,7 +138,7 @@ export const deleteContent = createServerFn({ method: "POST" })
       if (
         error ||
         !row ||
-        !(a.role === "ADMIN" || (data.kind === "post" && row.author_id === context.userId))
+        !(isModerator(a.role) || (data.kind === "post" && row.author_id === context.userId))
       )
         throw new Error("No puedes eliminar este contenido.");
       const result =
@@ -150,7 +165,9 @@ export const getUsers = createServerFn({ method: "GET" })
       count,
     } = await context.supabase
       .from("profiles")
-      .select("*, account_status!account_status_user_id_fkey(blocked)", { count: "exact" })
+      .select("*, account_status!account_status_user_id_fkey(blocked,verification_status)", {
+        count: "exact",
+      })
       .order("created_at", { ascending: false })
       .range(data.offset, data.offset + 19)
       .or(
@@ -169,9 +186,8 @@ export const getUsers = createServerFn({ method: "GET" })
         username: p.username,
         schoolId: p.school_id,
         blocked: p.account_status?.blocked ?? false,
-        role: roles.data?.some((r) => r.user_id === p.id && r.role === "ADMIN")
-          ? "ADMIN"
-          : "STUDENT",
+        status: (p.account_status?.verification_status ?? "pending") as VerificationStatus,
+        role: (roles.data?.find((r) => r.user_id === p.id)?.role ?? "student") as ProfileRole,
       })),
       count: count ?? 0,
     };
@@ -182,12 +198,7 @@ export const blockUser = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { requireAdmin } = await import("./social.server");
     await requireAdmin(context.supabase, context.userId);
-    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
-      _user_id: data.id,
-      _role: "ADMIN",
-    });
-    if (roleError || isAdmin || data.id === context.userId)
-      throw new Error("Solo puedes bloquear cuentas de estudiantes.");
+    if (data.id === context.userId) throw new Error("No puedes bloquear tu propia cuenta.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: previous, error: statusError } = await supabaseAdmin
       .from("account_status")
@@ -213,6 +224,101 @@ export const blockUser = createServerFn({ method: "POST" })
         .update({ blocked: previous.blocked })
         .eq("user_id", data.id);
       throw new Error("No se pudo cambiar el acceso de la cuenta. Inténtalo de nuevo.");
+    }
+    return { ok: true };
+  });
+
+export const getVerifications = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    z.object({
+      status: verificationStatusSchema.or(z.literal("all")).default("pending"),
+      profileType: profileTypeSchema
+        .or(z.literal("guardians"))
+        .or(z.literal("all"))
+        .default("all"),
+      offset: z.number().int().min(0).max(100000),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const { requireAdmin } = await import("./social.server");
+    await requireAdmin(context.supabase, context.userId);
+    const [{ data: profiles, error }, roles] = await Promise.all([
+      context.supabase
+        .from("profiles")
+        .select(
+          "*, account_status!account_status_user_id_fkey(blocked,verification_status,reviewed_by,reviewed_at)",
+        )
+        .order("created_at", { ascending: false })
+        .limit(5000),
+      context.supabase.from("user_roles").select("user_id,role").limit(5000),
+    ]);
+    if (error || roles.error) throw new Error("No se pudieron consultar las solicitudes.");
+    const requests = (profiles ?? [])
+      .map((p) => ({
+        id: p.id,
+        fullName: p.full_name,
+        username: p.username,
+        schoolId: p.school_id,
+        institution: p.institution,
+        avatarUrl: p.avatar_path ?? "",
+        relationWithStudent: p.relation_with_student,
+        createdAt: p.created_at,
+        blocked: p.account_status?.blocked ?? false,
+        status: (p.account_status?.verification_status ?? "pending") as VerificationStatus,
+        reviewedAt: p.account_status?.reviewed_at ?? null,
+        role: (roles.data?.find((r) => r.user_id === p.id)?.role ?? "student") as ProfileRole,
+      }))
+      .filter((p) => data.status === "all" || p.status === data.status)
+      .filter(
+        (p) =>
+          data.profileType === "all" ||
+          p.role === data.profileType ||
+          (data.profileType === "guardians" && isGuardian(p.role)),
+      );
+    return { requests: requests.slice(data.offset, data.offset + 20), count: requests.length };
+  });
+
+export const reviewAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    idSchema.extend({ status: z.enum(["approved", "rejected", "suspended"]) }),
+  )
+  .handler(async ({ context, data }) => {
+    const { requireAdmin } = await import("./social.server");
+    await requireAdmin(context.supabase, context.userId);
+    if (data.id === context.userId)
+      throw new Error("No puedes cambiar el estado de tu propia cuenta.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: previous, error: readError } = await supabaseAdmin
+      .from("account_status")
+      .select("blocked,verification_status,reviewed_by,reviewed_at")
+      .eq("user_id", data.id)
+      .single();
+    if (readError || !previous) throw new Error("Cuenta no encontrada.");
+    const reviewedAt = new Date().toISOString();
+    const { error } = await supabaseAdmin
+      .from("account_status")
+      .update({
+        verification_status: data.status,
+        reviewed_by: context.userId,
+        reviewed_at: reviewedAt,
+      })
+      .eq("user_id", data.id);
+    if (error) throw new Error("No se pudo actualizar la verificación.");
+    const auth = await supabaseAdmin.auth.admin.updateUserById(data.id, {
+      ban_duration: data.status === "approved" && !previous.blocked ? "none" : "876000h",
+    });
+    if (auth.error) {
+      await supabaseAdmin
+        .from("account_status")
+        .update({
+          verification_status: previous.verification_status,
+          reviewed_by: previous.reviewed_by,
+          reviewed_at: previous.reviewed_at,
+        })
+        .eq("user_id", data.id);
+      throw new Error("No se pudo cambiar el acceso. La verificación no fue modificada.");
     }
     return { ok: true };
   });

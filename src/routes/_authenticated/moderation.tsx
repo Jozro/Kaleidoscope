@@ -11,7 +11,8 @@ export const Route = createFileRoute("/_authenticated/moderation")({
   }),
   beforeLoad: async () => {
     const a = await getAccount();
-    if (a.role !== "ADMIN" || a.blocked) throw redirect({ to: "/feed" });
+    if (!a.permissions.canModerate || a.blocked || a.status !== "approved")
+      throw redirect({ to: "/feed" });
   },
   loader: async ({ context, deps }) => {
     await context.queryClient.ensureQueryData({

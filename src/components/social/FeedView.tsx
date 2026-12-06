@@ -56,6 +56,7 @@ export function FeedView({
     await Promise.all([
       qc.invalidateQueries({ queryKey: ["feed"] }),
       qc.invalidateQueries({ queryKey: ["users"] }),
+      qc.invalidateQueries({ queryKey: ["verifications"] }),
     ]);
   }
   const publication = useMutation({
@@ -115,7 +116,7 @@ export function FeedView({
               student={account.student}
               onOpenProfile={() => setProfileOpen(true)}
             />
-            {account.role === "ADMIN" && (
+            {account.permissions.canModerate && (
               <Link
                 to={moderation ? "/feed" : "/admin"}
                 search={{ q: "", page: 1 }}
@@ -130,7 +131,8 @@ export function FeedView({
               <div className="surface-card p-5">
                 <h2 className="font-semibold">Moderación de contenido</h2>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Incluye contenido de cuentas bloqueadas, visible solo para administradores.
+                  Incluye contenido de cuentas no aprobadas o bloqueadas, visible solo para
+                  docentes y administradores.
                 </p>
                 <Link
                   to="/admin"
@@ -140,7 +142,7 @@ export function FeedView({
                   Gestionar usuarios
                 </Link>
               </div>
-            ) : (
+            ) : account.permissions.canPublish ? (
               <PostComposer
                 student={account.student}
                 onPublish={async (content, imageUrl) => {
@@ -149,6 +151,13 @@ export function FeedView({
                   });
                 }}
               />
+            ) : (
+              <div className="surface-card p-5">
+                <h2 className="font-semibold">Participación de acudientes</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Puedes consultar las publicaciones y participar en los comentarios.
+                </p>
+              </div>
             )}
             <section aria-label="Feed de publicaciones" className="space-y-4">
               {posts.length === 0 && (
@@ -167,9 +176,10 @@ export function FeedView({
                   post={post}
                   currentUserId={account.student.id}
                   role={account.role}
+                  canLike={account.permissions.canLike}
                   onDelete={(id, kind) => setTarget({ id, kind })}
                   onToggleLike={(id) => {
-                    if (!liking.isPending)
+                    if (account.permissions.canLike && !liking.isPending)
                       liking.mutate({ data: { id, liked: !post.likedByCurrentUser } });
                   }}
                   onAddComment={async (postId, content) => {

@@ -12,7 +12,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { saveProfile } from "@/lib/social.functions";
-import { editProfileSchema, safeError } from "@/lib/social-schemas";
+import {
+  editProfileSchema,
+  isGuardian,
+  relationLabels,
+  safeError,
+} from "@/lib/social-schemas";
 import type { StudentProfile } from "@/types/social";
 export function ProfileEditor({
   student,
@@ -59,7 +64,7 @@ export function ProfileEditor({
         <DialogHeader>
           <DialogTitle>Editar perfil</DialogTitle>
           <DialogDescription>
-            Actualiza tu información. El rol y el estado de tu cuenta no son editables.
+            Actualiza tu información. El tipo de perfil y el estado de tu cuenta no son editables.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
@@ -76,9 +81,33 @@ export function ProfileEditor({
               required
             />
           </label>
+          {student.profileType === "student" && (
+            <label className="block text-sm">
+              School ID
+              <Input name="schoolId" defaultValue={student.schoolId} maxLength={40} required />
+            </label>
+          )}
+          {isGuardian(student.profileType) && (
+            <label className="block text-sm">
+              Relación con el estudiante
+              <select
+                name="relationWithStudent"
+                defaultValue={student.relationWithStudent ?? ""}
+                required
+                className="mt-2 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              >
+                <option value="">Selecciona una relación</option>
+                {Object.entries(relationLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className="block text-sm">
-            School ID
-            <Input name="schoolId" defaultValue={student.schoolId} maxLength={40} required />
+            Institución educativa
+            <Input value={student.institution} readOnly className="mt-2" />
           </label>
           <label className="block text-sm">
             Fotografía de perfil

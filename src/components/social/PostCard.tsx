@@ -5,13 +5,14 @@ import { PostComments } from "@/components/social/PostComments";
 import { formatPostTimestamp, getInitials } from "@/data/mockSocialData";
 import { cn } from "@/lib/utils";
 import { usePrivateImage } from "@/hooks/use-private-image";
-import { canModerate } from "@/lib/social-schemas";
+import { canModerate, isModerator } from "@/lib/social-schemas";
 import type { Post } from "@/types/social";
 
 interface PostCardProps {
   post: Post;
   currentUserId?: string;
   role?: string;
+  canLike?: boolean;
   onDelete?: (id: string, kind: "post" | "comment" | "photo") => void;
   onToggleLike: (postId: string) => void | Promise<void>;
   onAddComment: (postId: string, content: string) => void | Promise<void>;
@@ -23,6 +24,7 @@ export function PostCard({
   onAddComment,
   currentUserId,
   role,
+  canLike = true,
   onDelete,
 }: PostCardProps) {
   const avatarUrl = usePrivateImage(post.authorAvatarUrl);
@@ -48,7 +50,7 @@ export function PostCard({
         </div>
         {onDelete &&
           currentUserId &&
-          canModerate(role ?? "STUDENT", currentUserId, post.authorId) && (
+          canModerate(role ?? "student", currentUserId, post.authorId) && (
             <button
               type="button"
               aria-label="Eliminar publicación"
@@ -78,21 +80,28 @@ export function PostCard({
       )}
 
       <div className="mt-3.5 flex items-center gap-4 border-t border-border/70 pt-3">
-        <button
-          type="button"
-          onClick={() => onToggleLike(post.id)}
-          aria-pressed={post.likedByCurrentUser}
-          className={cn(
-            "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
-            post.likedByCurrentUser
-              ? "bg-like-soft text-like"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground",
-          )}
-        >
-          <Heart className={cn("h-4 w-4", post.likedByCurrentUser && "fill-current")} />
-          <span>Me gusta</span>
-          <span className="tabular-nums">({post.likesCount})</span>
-        </button>
+        {canLike ? (
+          <button
+            type="button"
+            onClick={() => onToggleLike(post.id)}
+            aria-pressed={post.likedByCurrentUser}
+            className={cn(
+              "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
+              post.likedByCurrentUser
+                ? "bg-like-soft text-like"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            <Heart className={cn("h-4 w-4", post.likedByCurrentUser && "fill-current")} />
+            <span>Me gusta</span>
+            <span className="tabular-nums">({post.likesCount})</span>
+          </button>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-muted-foreground">
+            <Heart className="h-4 w-4" />
+            {post.likesCount} Me gusta
+          </span>
+        )}
 
         <button
           type="button"
@@ -118,7 +127,7 @@ export function PostCard({
         </button>
       </div>
 
-      {role === "ADMIN" && post.imageUrl && onDelete && (
+      {isModerator(role ?? "student") && post.imageUrl && onDelete && (
         <button
           type="button"
           className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"

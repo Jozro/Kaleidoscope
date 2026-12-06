@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getAccount, getUsers, blockUser } from "@/lib/social.functions";
-import { safeError } from "@/lib/social-schemas";
+import { profileLabels, safeError, statusLabels } from "@/lib/social-schemas";
 import { pageHead } from "@/lib/page-head";
 import { InstitutionHeader } from "@/components/social/InstitutionHeader";
 import { ConfirmAction } from "@/components/social/ConfirmAction";
@@ -21,7 +21,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
   }),
   beforeLoad: async () => {
     const a = await getAccount();
-    if (a.role !== "ADMIN" || a.blocked) throw redirect({ to: "/feed" });
+    if (!a.permissions.canModerate || a.blocked || a.status !== "approved")
+      throw redirect({ to: "/feed" });
   },
   loader: async ({ context, deps }) => {
     await context.queryClient.ensureQueryData({
@@ -85,6 +86,18 @@ function Admin() {
             Moderar publicaciones
           </Link>
         </div>
+        <nav aria-label="Secciones administrativas" className="flex gap-2 border-b border-border">
+          <span className="border-b-2 border-primary px-3 py-2 text-sm font-medium text-primary">
+            Usuarios
+          </span>
+          <Link
+            to="/verification"
+            search={{ status: "pending", profileType: "all", page: 1 }}
+            className="px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
+          >
+            Verificación de perfiles
+          </Link>
+        </nav>
         <section className="surface-card p-5">
           <form onSubmit={submit} className="flex gap-2">
             <label htmlFor="user-search" className="sr-only">
@@ -106,16 +119,16 @@ function Admin() {
                 <div className="min-w-0 flex-1">
                   <h3 className="font-medium">{u.fullName}</h3>
                   <p className="text-xs text-muted-foreground">
-                    @{u.username} · {u.schoolId}
+                    @{u.username}
+                    {u.role === "student" && u.schoolId ? ` · ${u.schoolId}` : ""}
                   </p>
                 </div>
-                <span className="rounded-md bg-muted px-2 py-1 text-xs">{u.role}</span>
-                <span
-                  className={`text-xs ${u.blocked ? "text-destructive" : "text-muted-foreground"}`}
-                >
-                  {u.blocked ? "Bloqueada" : "Activa"}
+                <span className="rounded-md bg-muted px-2 py-1 text-xs">
+                  {profileLabels[u.role]}
                 </span>
-                {u.role === "STUDENT" && (
+                <span className="text-xs text-muted-foreground">{statusLabels[u.status]}</span>
+                {u.blocked && <span className="text-xs text-destructive">Bloqueada</span>}
+                {u.id !== userId && (
                   <Button
                     variant="outline"
                     size="sm"
@@ -158,11 +171,11 @@ function Admin() {
         onConfirm={() => {
           if (target) m.mutate({ data: { id: target.id, blocked: target.blocked } });
         }}
-        title={`${target?.blocked ? "¿Bloquear" : "¿Desbloquear"} a ${target?.name ?? "este estudiante"}?`}
+        title={`${target?.blocked ? "¿Bloquear" : "¿Desbloquear"} a ${target?.name ?? "este usuario"}?`}
         description={
           target?.blocked
             ? "No podrá acceder ni realizar acciones. Sus publicaciones y comentarios quedarán ocultos sin eliminar sus datos."
-            : "Podrá volver a acceder y su contenido estará disponible nuevamente."
+            : "Podrá volver a acceder si su cuenta también está aprobada."
         }
         busy={m.isPending}
       />
