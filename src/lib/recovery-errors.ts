@@ -2,9 +2,9 @@ export type ResetErrorKind = "weak" | "same" | "invalid" | "rate" | "other";
 
 /** Classifies an auth error from updateUser on the reset page. */
 export function classifyResetError(err: {
-  code?: string;
-  message?: string;
-  status?: number;
+  code?: string | undefined;
+  message?: string | undefined;
+  status?: number | undefined;
 }): ResetErrorKind {
   const code = err.code ?? "";
   const msg = (err.message ?? "").toLowerCase();
