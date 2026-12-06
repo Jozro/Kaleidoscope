@@ -117,6 +117,50 @@
   --sidebar-ring: oklch(0.704 0.04 256.788);
 }
 
+/* Kaleidoscope defaults to Colorido; explicit light and dark retain their palettes. */
+:root:not(.light):not(.dark),
+.colorful {
+  color-scheme: light;
+  --background: oklch(0.979886 0.014693 70.8918);
+  --foreground: oklch(0.301453 0.056487 300.9058);
+  --card: oklch(1.000000 0.000000 89.8756);
+  --card-foreground: oklch(0.301453 0.056487 300.9058);
+  --popover: oklch(1.000000 0.000000 89.8756);
+  --popover-foreground: oklch(0.301453 0.056487 300.9058);
+  --primary: oklch(0.550796 0.190392 290.8561);
+  --primary-foreground: oklch(1.000000 0.000000 89.8756);
+  --secondary: oklch(0.964122 0.020858 304.0352);
+  --secondary-foreground: oklch(0.301453 0.056487 300.9058);
+  --muted: oklch(0.964144 0.010285 67.7040);
+  --muted-foreground: oklch(0.548841 0.028098 309.1172);
+  --accent: oklch(0.945061 0.026383 302.5797);
+  --accent-foreground: oklch(0.489003 0.185587 290.3522);
+  --like: oklch(0.723662 0.171245 25.5527);
+  --like-soft: oklch(0.966397 0.016499 26.6456);
+  --border: oklch(0.917051 0.024438 315.4687);
+  --input: oklch(0.917051 0.024438 315.4687);
+  --ring: oklch(0.550796 0.190392 290.8561);
+  --colorful-coral: oklch(0.723662 0.171245 25.5527);
+  --colorful-yellow: oklch(0.843187 0.141224 85.5248);
+  --colorful-turquoise: oklch(0.711175 0.114809 180.3620);
+  --colorful-blue: oklch(0.623055 0.164119 258.4618);
+  --shadow-card: 0 1px 2px oklch(0.3 0.04 300 / 3%), 0 4px 16px -4px oklch(0.3 0.04 300 / 6%);
+}
+
+.colorful .lucide-graduation-cap,
+.colorful .lucide-message-circle {
+  color: var(--colorful-turquoise);
+}
+.colorful .lucide-id-card {
+  color: var(--colorful-blue);
+}
+.colorful .lucide-image-plus {
+  color: var(--colorful-yellow);
+}
+.colorful .lucide-palette {
+  color: var(--colorful-coral);
+}
+
 .dark {
   --overlay: oklch(0.217859 0.010265 268.2109 / 80%);
   color-scheme: dark;

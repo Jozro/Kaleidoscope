@@ -1,4 +1,4 @@
-# Aula Conecta
+# Kaleidoscope
 
 Proyecto: Red social educativa institucional
 

@@ -43,3 +43,4 @@ use the editor.
 
 - Public brand strings live in app-brand.ts; keep internal institutional associations untouched and never render them.
 - ThemeProvider at the root uses the existing auth subscription, owner-only user_preferences for cross-device persistence, and a theme-only cookie for signed-out continuity; themes never control permissions.
+- Theme resolution defaults to colorful only without a valid preference; preserve explicit light/dark selections and legacy theme cookies, and isolate all three palettes with semantic CSS tokens.

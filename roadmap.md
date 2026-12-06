@@ -8,7 +8,12 @@
 - [x] Políticas RLS y permisos de publicación, comentarios y likes verificados en la base de datos.
 - [ ] Registro real, aprobación y acciones con estudiantes, docentes y acudientes reales: pendiente porque se rechazó crear una cuenta temporal de prueba; no se ejecutaron altas ni cambios de verificación sobre otras personas.
 
-# Identidad y tema de Aula Conecta
+# Identidad y tema
 - [x] Ocultar información institucional y actualizar la identidad visible.
 - [x] Modo oscuro con control en el perfil y preferencia por cuenta.
 - [x] Comprobar interfaz, persistencia entre navegaciones y dispositivos y conservación de los datos.
+
+# Identidad Kaleidoscope
+- [x] Nombre público y del proyecto actualizado sin modificar datos institucionales.
+- [x] Colorido predeterminado y selector de tres temas con preferencias existentes conservadas.
+- [x] 26 pruebas y compilación correctas; navegador: acceso, registro, feed, administración, selector móvil y tres temas. Preferencia real Claro intacta; cambios de tema comprobados con guardados simulados para no modificarla.

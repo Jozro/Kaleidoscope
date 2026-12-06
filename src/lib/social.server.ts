@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { canPublish, institution, isModerator } from "./social-schemas";
 import type { ProfileRole, VerificationStatus } from "@/types/social";
+import { appName } from "./app-brand";
 
 export type DBClient = SupabaseClient<Database>;
 export async function account(db: DBClient, id: string) {
@@ -44,7 +45,7 @@ export async function requireActive(db: DBClient, id: string) {
   const a = await account(db, id);
   if (a.status === "pending")
     throw new Error(
-      "Tu cuenta está pendiente de verificación. Un administrador de Aula Conecta debe revisar y aprobar tu perfil antes de que puedas acceder al contenido de la comunidad",
+      `Tu cuenta está pendiente de verificación. Un administrador de ${appName} debe revisar y aprobar tu perfil antes de que puedas acceder al contenido de la comunidad`,
     );
   if (a.status === "rejected") throw new Error("Tu solicitud de acceso fue rechazada.");
   if (a.status === "suspended") throw new Error("Tu cuenta está suspendida.");

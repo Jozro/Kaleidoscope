@@ -1,13 +1,13 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { applyTheme, readThemeCookie, resolveTheme, type Theme } from "@/lib/theme";
+import { applyTheme, defaultTheme, readThemeCookie, resolveTheme, type Theme } from "@/lib/theme";
 
 const ThemeContext = createContext<{
   theme: Theme;
   disabled: boolean;
   message: string;
-  toggle: () => void;
+  selectTheme: (next: Theme) => void;
 } | null>(null);
 
 export function useTheme() {
@@ -23,7 +23,7 @@ export function ThemeProvider({
   userId: string | null;
   children: ReactNode;
 }) {
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>(defaultTheme);
   const [loadedUser, setLoadedUser] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const currentUser = useRef(userId);
@@ -81,16 +81,15 @@ export function ThemeProvider({
     },
   });
   const disabled = !userId || loadedUser !== userId || save.isPending;
-  function toggle() {
+  function selectTheme(next: Theme) {
     if (disabled || !userId) return;
-    const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
     applyTheme(next);
     setMessage("");
     save.mutate({ id: userId, next });
   }
   return (
-    <ThemeContext.Provider value={{ theme, disabled, message, toggle }}>
+    <ThemeContext.Provider value={{ theme, disabled, message, selectTheme }}>
       {children}
     </ThemeContext.Provider>
   );

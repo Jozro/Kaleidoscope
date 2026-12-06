@@ -5,6 +5,7 @@ import { InstitutionHeader } from "@/components/social/InstitutionHeader";
 import { Button } from "@/components/ui/button";
 import { profileLabels, statusLabels } from "@/lib/social-schemas";
 import { pageHead } from "@/lib/page-head";
+import { appName } from "@/lib/app-brand";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -34,12 +35,12 @@ function AccessLayout() {
   const a = Route.useLoaderData();
   if (a.status === "approved" && !a.blocked) return <Outlet />;
   const message = a.blocked
-    ? "Tu cuenta está bloqueada. Contacta con la administración de Aula Conecta para revisar tu acceso."
+    ? `Tu cuenta está bloqueada. Contacta con la administración de ${appName} para revisar tu acceso.`
     : a.status === "pending"
-      ? "Tu cuenta está pendiente de verificación. Un administrador de Aula Conecta debe revisar y aprobar tu perfil antes de que puedas acceder al contenido de la comunidad"
+      ? `Tu cuenta está pendiente de verificación. Un administrador de ${appName} debe revisar y aprobar tu perfil antes de que puedas acceder al contenido de la comunidad`
       : a.status === "rejected"
-        ? "Tu solicitud de acceso fue rechazada. Contacta con la administración de Aula Conecta si necesitas revisarla."
-        : "Tu cuenta está suspendida. Contacta con la administración de Aula Conecta para revisar tu acceso.";
+        ? `Tu solicitud de acceso fue rechazada. Contacta con la administración de ${appName} si necesitas revisarla.`
+        : `Tu cuenta está suspendida. Contacta con la administración de ${appName} para revisar tu acceso.`;
   return (
     <div className="min-h-screen bg-background">
       <InstitutionHeader />

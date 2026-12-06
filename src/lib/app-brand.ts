@@ -1,3 +1,3 @@
-export const appName = "Aula Conecta";
+export const appName = "Kaleidoscope";
 export const appDescription =
-  "Aula Conecta: un espacio privado para compartir y aprender en comunidad.";
+  "Kaleidoscope: un espacio privado para compartir y aprender en comunidad.";
