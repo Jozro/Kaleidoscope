@@ -43,6 +43,27 @@
       "when": 1796544356693,
       "tag": "0005_allow_colorful_theme",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796546744841,
+      "tag": "0006_admin_role_corrections_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796546818935,
+      "tag": "0007_restrict_role_audit_writes",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796546931760,
+      "tag": "0008_preserve_role_profile_history",
+      "breakpoints": true
     }
   ]
 }

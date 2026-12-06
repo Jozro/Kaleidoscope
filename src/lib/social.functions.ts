@@ -10,6 +10,9 @@ import {
   postSchema,
   profileTypeSchema,
   verificationStatusSchema,
+  canManageRoles,
+  roleChangeSchema,
+  assertAdministrativeApproval,
 } from "./social-schemas";
 import type { ProfileRole, VerificationStatus } from "@/types/social";
 
@@ -88,8 +91,7 @@ export const saveProfile = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { requireActive, uploadPhoto } = await import("./social.server");
     const a = await requireActive(context.supabase, context.userId);
-    if (a.role === "student" && data.schoolId.length < 2)
-      throw new Error("Escribe tu School ID.");
+    if (a.role === "student" && data.schoolId.length < 2) throw new Error("Escribe tu School ID.");
     if (isGuardian(a.role) && !data.relationWithStudent)
       throw new Error("Selecciona tu relación con el estudiante.");
     const path = data.photo
@@ -158,7 +160,7 @@ export const getUsers = createServerFn({ method: "GET" })
   )
   .handler(async ({ context, data }) => {
     const { requireAdmin } = await import("./social.server");
-    await requireAdmin(context.supabase, context.userId);
+    const actor = await requireAdmin(context.supabase, context.userId);
     const {
       data: profiles,
       error,
@@ -185,11 +187,13 @@ export const getUsers = createServerFn({ method: "GET" })
         fullName: p.full_name,
         username: p.username,
         schoolId: p.school_id,
+        relationWithStudent: p.relation_with_student,
         blocked: p.account_status?.blocked ?? false,
         status: (p.account_status?.verification_status ?? "pending") as VerificationStatus,
         role: (roles.data?.find((r) => r.user_id === p.id)?.role ?? "student") as ProfileRole,
       })),
       count: count ?? 0,
+      canChangeRoles: canManageRoles(actor.role, actor.status, actor.blocked),
     };
   });
 export const blockUser = createServerFn({ method: "POST" })
@@ -233,10 +237,7 @@ export const getVerifications = createServerFn({ method: "GET" })
   .inputValidator(
     z.object({
       status: verificationStatusSchema.or(z.literal("all")).default("pending"),
-      profileType: profileTypeSchema
-        .or(z.literal("guardians"))
-        .or(z.literal("all"))
-        .default("all"),
+      profileType: profileTypeSchema.or(z.literal("guardians")).or(z.literal("all")).default("all"),
       offset: z.number().int().min(0).max(100000),
     }),
   )
@@ -281,14 +282,22 @@ export const getVerifications = createServerFn({ method: "GET" })
 
 export const reviewAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
-    idSchema.extend({ status: z.enum(["approved", "rejected", "suspended"]) }),
-  )
+  .inputValidator(idSchema.extend({ status: z.enum(["approved", "rejected", "suspended"]) }))
   .handler(async ({ context, data }) => {
     const { requireAdmin } = await import("./social.server");
-    await requireAdmin(context.supabase, context.userId);
+    const actor = await requireAdmin(context.supabase, context.userId);
     if (data.id === context.userId)
       throw new Error("No puedes cambiar el estado de tu propia cuenta.");
+    const { data: targetRoles, error: roleError } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", data.id);
+    if (roleError) throw new Error("No se pudo consultar el rol de la cuenta.");
+    assertAdministrativeApproval(
+      actor.role,
+      targetRoles.map((r) => r.role),
+      data.status,
+    );
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: previous, error: readError } = await supabaseAdmin
       .from("account_status")
@@ -321,4 +330,32 @@ export const reviewAccount = createServerFn({ method: "POST" })
       throw new Error("No se pudo cambiar el acceso. La verificación no fue modificada.");
     }
     return { ok: true };
+  });
+
+export const changeUserRole = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(roleChangeSchema)
+  .handler(async ({ context, data }) => {
+    const { correctRole } = await import("./role-management.server");
+    return correctRole(context.supabase, context.userId, data);
+  });
+
+export const getRoleHistory = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(idSchema)
+  .handler(async ({ context, data }) => {
+    const { account } = await import("./social.server");
+    const actor = await account(context.supabase, context.userId);
+    if (!canManageRoles(actor.role, actor.status, actor.blocked))
+      throw new Error("Solo administradores pueden consultar el historial de roles.");
+    const { data: changes, error } = await context.supabase
+      .from("role_change_audit")
+      .select(
+        "id,changed_at,previous_role,new_role,actor:profiles!role_change_audit_changed_by_fkey(full_name)",
+      )
+      .eq("user_id", data.id)
+      .order("changed_at", { ascending: false })
+      .limit(50);
+    if (error) throw new Error("No se pudo consultar el historial de roles.");
+    return changes;
   });

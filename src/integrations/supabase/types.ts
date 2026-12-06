@@ -205,6 +205,55 @@ export type Database = {
         }
         Relationships: []
       }
+      role_change_audit: {
+        Row: {
+          changed_at: string
+          changed_by: string
+          id: string
+          new_role: Database["public"]["Enums"]["app_role"]
+          previous_role: Database["public"]["Enums"]["app_role"]
+          profile_after: NonNullable<Json>
+          profile_before: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed_at?: string
+          changed_by: string
+          id?: string
+          new_role: Database["public"]["Enums"]["app_role"]
+          previous_role: Database["public"]["Enums"]["app_role"]
+          profile_after?: NonNullable<Json>
+          profile_before?: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string
+          id?: string
+          new_role?: Database["public"]["Enums"]["app_role"]
+          previous_role?: Database["public"]["Enums"]["app_role"]
+          profile_after?: NonNullable<Json>
+          profile_before?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_change_audit_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "role_change_audit_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_preferences: {
         Row: {
           theme: string
@@ -255,6 +304,16 @@ export type Database = {
     Functions: {
       can_moderate: { Args: { _user_id: string }; Returns: boolean }
       can_publish: { Args: { _user_id: string }; Returns: boolean }
+      correct_user_role: {
+        Args: {
+          _expected_role: Database["public"]["Enums"]["app_role"]
+          _new_role: Database["public"]["Enums"]["app_role"]
+          _relation?: string
+          _school_id?: string
+          _target: string
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

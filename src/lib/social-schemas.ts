@@ -97,7 +97,65 @@ export const commentSchema = z.object({
   content: z.string().trim().min(1).max(1000),
 });
 export const idSchema = z.object({ id: z.uuid() });
+export function canManageRoles(role: string, status: string, blocked: boolean): boolean {
+  return role === "admin" && status === "approved" && !blocked;
+}
+export function assertAdministrativeApproval(
+  actorRole: string,
+  targetRoles: string[],
+  status: string,
+) {
+  if (status === "approved" && targetRoles.includes("admin") && actorRole !== "admin")
+    throw new Error("Solo un administrador puede aprobar una cuenta administrativa.");
+}
+export function assertRoleChangeAllowed(
+  actor: { role: string; status: string; blocked: boolean },
+  actorId: string,
+  targetId: string,
+) {
+  if (!canManageRoles(actor.role, actor.status, actor.blocked))
+    throw new Error("Solo administradores aprobados pueden cambiar roles.");
+  if (actorId === targetId) throw new Error("No puedes cambiar tu propio rol.");
+}
+export const roleChangeSchema = idSchema
+  .extend({
+    expectedRole: profileTypeSchema,
+    newRole: profileTypeSchema,
+    schoolId: z.string().trim().toUpperCase().max(40).default(""),
+    relationWithStudent: relationSchema.optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.expectedRole === data.newRole)
+      ctx.addIssue({ code: "custom", path: ["newRole"], message: "Selecciona un rol diferente." });
+    if (data.newRole === "student" && data.schoolId.length < 2)
+      ctx.addIssue({
+        code: "custom",
+        path: ["schoolId"],
+        message: "Escribe un School ID válido para el estudiante.",
+      });
+    if (isGuardian(data.newRole) && !data.relationWithStudent)
+      ctx.addIssue({
+        code: "custom",
+        path: ["relationWithStudent"],
+        message: "Selecciona la relación con el estudiante.",
+      });
+  });
 export const editProfileSchema = profileSchema.extend({ photo: photoSchema.optional() });
+export function safeRoleCorrectionError(message: string) {
+  const allowed = [
+    "Solo administradores aprobados pueden cambiar roles.",
+    "No puedes cambiar tu propio rol.",
+    "Cuenta no encontrada.",
+    "El rol cambió desde que abriste la ventana. Actualiza la lista.",
+    "La cuenta debe tener un único rol antes de corregirlo.",
+    "Selecciona un rol diferente.",
+    "Escribe un School ID válido para el estudiante.",
+    "Selecciona la relación con el estudiante.",
+  ];
+  return allowed.includes(message)
+    ? message
+    : "No se pudo corregir el rol. Ningún cambio fue guardado.";
+}
 export function safeError(error: unknown) {
   return error instanceof Error &&
     !/Unauthorized|permission|jwt|fetch|database|SQL/i.test(error.message)

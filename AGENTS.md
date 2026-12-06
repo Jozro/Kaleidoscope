@@ -44,3 +44,4 @@ use the editor.
 - Public brand strings live in app-brand.ts; keep internal institutional associations untouched and never render them.
 - ThemeProvider at the root uses the existing auth subscription, owner-only user_preferences for cross-device persistence, and a theme-only cookie for signed-out continuity; themes never control permissions.
 - Theme resolution defaults to colorful only without a valid preference; preserve explicit light/dark selections and legacy theme cookies, and isolate all three palettes with semantic CSS tokens.
+- Role corrections use role-management.server.ts and the caller-authenticated correct_user_role transaction; only active admins may change others, with optimistic role checks, profile validation and atomic append-only audit. Teachers retain moderation but cannot grant roles or approve administrative accounts.

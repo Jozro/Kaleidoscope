@@ -10,6 +10,7 @@ import { InstitutionHeader } from "@/components/social/InstitutionHeader";
 import { ConfirmAction } from "@/components/social/ConfirmAction";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RoleManagementDialog } from "@/components/social/RoleManagementDialog";
 export const Route = createFileRoute("/_authenticated/admin")({
   validateSearch: (s: Record<string, unknown>) => ({
     q: typeof s["q"] === "string" ? s["q"] : "",
@@ -50,6 +51,9 @@ function Admin() {
     queryFn: () => read({ data: { search: search.q.slice(0, 100), offset } }),
   });
   const [target, setTarget] = useState<{ id: string; blocked: boolean; name: string } | null>(null);
+  const [roleTarget, setRoleTarget] = useState<
+    Awaited<ReturnType<typeof getUsers>>["users"][number] | null
+  >(null);
   const m = useMutation({
     mutationFn: block,
     onSuccess: async () => {
@@ -128,6 +132,11 @@ function Admin() {
                 </span>
                 <span className="text-xs text-muted-foreground">{statusLabels[u.status]}</span>
                 {u.blocked && <span className="text-xs text-destructive">Bloqueada</span>}
+                {data.canChangeRoles && u.id !== userId && (
+                  <Button variant="outline" size="sm" onClick={() => setRoleTarget(u)}>
+                    Gestionar rol
+                  </Button>
+                )}
                 {u.id !== userId && (
                   <Button
                     variant="outline"
@@ -165,6 +174,13 @@ function Admin() {
           </div>
         </section>
       </main>
+      {roleTarget && (
+        <RoleManagementDialog
+          user={roleTarget}
+          actorId={userId}
+          onClose={() => setRoleTarget(null)}
+        />
+      )}
       <ConfirmAction
         open={!!target}
         onClose={() => setTarget(null)}

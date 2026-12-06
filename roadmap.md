@@ -17,3 +17,8 @@
 - [x] Nombre público y del proyecto actualizado sin modificar datos institucionales.
 - [x] Colorido predeterminado y selector de tres temas con preferencias existentes conservadas.
 - [x] 26 pruebas y compilación correctas; navegador: acceso, registro, feed, administración, selector móvil y tres temas. Preferencia real Claro intacta; cambios de tema comprobados con guardados simulados para no modificarla.
+
+# Corrección de roles
+- [ ] Cambio seguro de roles ajenos por administradores, confirmación, datos condicionales e historial.
+- [ ] Pruebas de autorización, conservación de datos y pantalla de administración.
+- [ ] Conservar y comprobar las funciones existentes de moderación y administración.
