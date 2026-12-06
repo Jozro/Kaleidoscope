@@ -1,10 +1,9 @@
 # Ampliación de la red educativa
 - [x] Acceso real, registro, recuperación y perfiles individuales.
-- [x] Roles protegidos y restricciones para cuentas bloqueadas.
-- [x] Publicaciones, fotos privadas, comentarios y likes persistentes conservando el feed.
-- [x] Panel de administración y confirmaciones de moderación.
-- [x] Pruebas unitarias (16), acceso público y redirección de páginas privadas; sin errores de compilación.
-- [ ] Verificación de registro/confirmación, publicaciones, fotos, likes, comentarios y moderación con cuentas reales: pendiente de sesión autorizada; se rechazó crear una cuenta temporal de prueba.
-- [ ] Ampliar tipos de perfil, aprobación obligatoria, matriz de permisos, relación familiar mediante lista cerrada y verificación administrativa conservando el feed.
-- [ ] Asignar ADMIN aprobado a la cuenta ya registrada y confirmada de jjrodelocaro@gmail.com, conservando sus datos.
-- [ ] Ejecutar pruebas de permisos, seguridad directa y flujos con cuentas reales; documentar cualquier comprobación pendiente.
+- [x] Publicaciones, fotos privadas, comentarios y likes persistentes conservando el feed y su acordeón.
+- [x] Ocho tipos de perfil, aprobación obligatoria, relación familiar mediante lista cerrada y matriz de permisos.
+- [x] Pestaña Verificación de perfiles con filtros, detalle, aprobación, rechazo y suspensión.
+- [x] Cuenta confirmada de jjrodelocaro@gmail.com asignada como admin aprobado, conservando sus datos y contenido.
+- [x] 22 pruebas unitarias, compilación y comprobación en navegador del registro, feed, filtros y protección de la propia cuenta.
+- [x] Políticas RLS y permisos de publicación, comentarios y likes verificados en la base de datos.
+- [ ] Registro real, aprobación y acciones con estudiantes, docentes y acudientes reales: pendiente porque se rechazó crear una cuenta temporal de prueba; no se ejecutaron altas ni cambios de verificación sobre otras personas.
