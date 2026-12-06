@@ -4,7 +4,7 @@ Proyecto: Red social educativa institucional
 
 This project was built with [Lovable](https://lovable.dev).
 
-## Build with Lovable
+Build with Lovable
 
 ```sh
 git clone <this-repository-url>
