@@ -28,3 +28,15 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep the existing social presentation components; FeedView connects them to Cloud so auth and moderation do not redesign the feed.
+- The public home and /auth show email/password access; the client-only _authenticated layout owns /feed, /admin and /moderation because SSR cannot read browser auth sessions.
+- Every social RPC uses requireSupabaseAuth and active-account checks; admin RPCs verify user_roles before importing the privileged client.
+- Roles live only in user_roles; signup assigns STUDENT unconditionally. Initial ADMIN assignment is an explicit privileged action for a confirmed account.
+- account_status is the independent blocking authority for RLS; blocking also bans Auth login, and a failed Auth update rolls status back.
+- Student photos use the private student-media bucket, validated server-side and downloaded as revocable object URLs; never use public photo links.
+- Auth transitions are subscribed once at the root; sign-out cancels queries and clears protected cache before clearing the session.
+- Store feed data in Cloud only; mockSocialData is legacy demo/test data and formatting helpers, not the live feed source.
+- Feed and user-list paging use URL search state and scoped Query keys to preserve navigation and avoid cross-account cached data.
+- RLS helper SECURITY DEFINER functions are intentionally authenticated-only, read-only, fixed-search-path checks to avoid recursive policies; no anonymous access.

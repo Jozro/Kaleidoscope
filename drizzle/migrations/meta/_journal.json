@@ -8,6 +8,13 @@
       "when": 1796530964810,
       "tag": "0000_student_accounts_and_secure_feed",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796531434680,
+      "tag": "0001_restrict_social_table_privileges",
+      "breakpoints": true
     }
   ]
 }

@@ -26,7 +26,10 @@ export function PostComposer({ student, onPublish }: PostComposerProps) {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    if (
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      file.size > 5 * 1024 * 1024
+    ) {
       setError("Usa JPG, PNG o WebP de hasta 5 MB.");
       return;
     }
@@ -55,11 +58,25 @@ export function PostComposer({ student, onPublish }: PostComposerProps) {
       return;
     }
 
-    const parsed = postSchema.safeParse({content, ...(imagePreview ? {photo:imagePreview} : {})});
-    if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Revisa tu publicación."); return; }
+    const parsed = postSchema.safeParse({
+      content,
+      ...(imagePreview ? { photo: imagePreview } : {}),
+    });
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Revisa tu publicación.");
+      return;
+    }
     setBusy(true);
-    try { await onPublish(content, imagePreview ?? undefined); setContent(""); handleRemoveImage(); setError(null); }
-    catch (e) { setError(safeError(e)); } finally { setBusy(false); }
+    try {
+      await onPublish(content, imagePreview ?? undefined);
+      setContent("");
+      handleRemoveImage();
+      setError(null);
+    } catch (e) {
+      setError(safeError(e));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -133,7 +150,12 @@ export function PostComposer({ student, onPublish }: PostComposerProps) {
                 </Button>
               </div>
 
-              <Button type="submit" size="sm" disabled={!canPublish || busy} className="h-8 px-4 text-xs">
+              <Button
+                type="submit"
+                size="sm"
+                disabled={!canPublish || busy}
+                className="h-8 px-4 text-xs"
+              >
                 {busy ? "Publicando…" : "Publicar"}
               </Button>
             </div>

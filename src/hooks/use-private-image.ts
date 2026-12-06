@@ -1,13 +1,29 @@
-import { useEffect,useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 export function usePrivateImage(path: string | undefined) {
- const [url,setUrl]=useState('');
- useEffect(()=>{
-  setUrl(''); if(!path) return;
-  if(!/^[0-9a-f-]{36}\//.test(path)){setUrl(path);return;}
-  let cancelled=false; let objectUrl='';
-  void supabase.storage.from('student-media').download(path).then(({data})=>{if(data&&!cancelled){objectUrl=URL.createObjectURL(data);setUrl(objectUrl);}});
-  return ()=>{cancelled=true;if(objectUrl) URL.revokeObjectURL(objectUrl);};
- },[path]);
- return url;
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    setUrl("");
+    if (!path) return;
+    if (!/^[0-9a-f-]{36}\//.test(path)) {
+      setUrl(path);
+      return;
+    }
+    let cancelled = false;
+    let objectUrl = "";
+    void supabase.storage
+      .from("student-media")
+      .download(path)
+      .then(({ data }) => {
+        if (data && !cancelled) {
+          objectUrl = URL.createObjectURL(data);
+          setUrl(objectUrl);
+        }
+      });
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [path]);
+  return url;
 }

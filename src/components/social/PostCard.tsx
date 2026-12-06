@@ -17,7 +17,14 @@ interface PostCardProps {
   onAddComment: (postId: string, content: string) => void | Promise<void>;
 }
 
-export function PostCard({ post, onToggleLike, onAddComment, currentUserId, role, onDelete }: PostCardProps) {
+export function PostCard({
+  post,
+  onToggleLike,
+  onAddComment,
+  currentUserId,
+  role,
+  onDelete,
+}: PostCardProps) {
   const avatarUrl = usePrivateImage(post.authorAvatarUrl);
   const imageUrl = usePrivateImage(post.imageUrl);
   const [commentsOpen, setCommentsOpen] = useState(false);
@@ -39,7 +46,18 @@ export function PostCard({ post, onToggleLike, onAddComment, currentUserId, role
             {formattedDate}
           </time>
         </div>
-        {onDelete && currentUserId && canModerate(role ?? "STUDENT", currentUserId, post.authorId) && <button type="button" aria-label="Eliminar publicación" className="ml-auto shrink-0 text-muted-foreground hover:text-destructive" onClick={() => onDelete(post.id, "post")}><Trash2 className="h-4 w-4" /></button>}
+        {onDelete &&
+          currentUserId &&
+          canModerate(role ?? "STUDENT", currentUserId, post.authorId) && (
+            <button
+              type="button"
+              aria-label="Eliminar publicación"
+              className="ml-auto shrink-0 text-muted-foreground hover:text-destructive"
+              onClick={() => onDelete(post.id, "post")}
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
       </header>
 
       {post.content && (
@@ -100,15 +118,24 @@ export function PostCard({ post, onToggleLike, onAddComment, currentUserId, role
         </button>
       </div>
 
-      {role === "ADMIN" && post.imageUrl && onDelete && <button type="button" className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive" onClick={() => onDelete(post.id, "photo")}><ImageMinus className="h-3.5 w-3.5" />Eliminar fotografía</button>}
+      {role === "ADMIN" && post.imageUrl && onDelete && (
+        <button
+          type="button"
+          className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"
+          onClick={() => onDelete(post.id, "photo")}
+        >
+          <ImageMinus className="h-3.5 w-3.5" />
+          Eliminar fotografía
+        </button>
+      )}
 
       <PostComments
         postId={post.id}
         comments={post.comments}
         open={commentsOpen}
-        {...(currentUserId ? {currentUserId} : {})}
-        {...(role ? {role} : {})}
-        {...(onDelete ? {onDelete: (id: string) => onDelete(id, "comment")} : {})}
+        {...(currentUserId ? { currentUserId } : {})}
+        {...(role ? { role } : {})}
+        {...(onDelete ? { onDelete: (id: string) => onDelete(id, "comment") } : {})}
         onAddComment={onAddComment}
       />
     </article>

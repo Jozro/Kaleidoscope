@@ -65,7 +65,11 @@ export function ProfileModal({ student, open, onOpenChange, onEdit }: ProfileMod
         </dl>
 
         <DialogFooter className="mt-2 sm:justify-end">
-          {onEdit && <Button type="button" onClick={onEdit}>Editar perfil</Button>}
+          {onEdit && (
+            <Button type="button" onClick={onEdit}>
+              Editar perfil
+            </Button>
+          )}
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
             Cerrar
           </Button>

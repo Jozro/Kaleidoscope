@@ -16,7 +16,15 @@ interface PostCommentsProps {
   onAddComment: (postId: string, content: string) => void | Promise<void>;
 }
 
-export function PostComments({ postId, comments, open, onAddComment, currentUserId, role, onDelete }: PostCommentsProps) {
+export function PostComments({
+  postId,
+  comments,
+  open,
+  onAddComment,
+  currentUserId,
+  role,
+  onDelete,
+}: PostCommentsProps) {
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState("");
   const [showAll, setShowAll] = useState(false);
@@ -33,7 +41,14 @@ export function PostComments({ postId, comments, open, onAddComment, currentUser
     event.preventDefault();
     if (!canSubmit) return;
     setBusy(true);
-    try { await onAddComment(postId, draft); setDraft(""); } catch { /* The feed displays the error and retains this draft. */ } finally { setBusy(false); }
+    try {
+      await onAddComment(postId, draft);
+      setDraft("");
+    } catch {
+      /* The feed displays the error and retains this draft. */
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -55,7 +70,19 @@ export function PostComments({ postId, comments, open, onAddComment, currentUser
                 >
                   <span className="font-semibold text-foreground">{comment.authorName}</span>{" "}
                   <span className="text-foreground/85">{comment.content}</span>
-                  {onDelete && currentUserId && comment.authorId && canModerate(role ?? "STUDENT", currentUserId, comment.authorId) && <button type="button" aria-label={`Eliminar comentario de ${comment.authorName}`} className="ml-2 inline-flex text-muted-foreground hover:text-destructive" onClick={() => onDelete(comment.id)}><Trash2 className="h-3 w-3" /></button>}
+                  {onDelete &&
+                    currentUserId &&
+                    comment.authorId &&
+                    canModerate(role ?? "STUDENT", currentUserId, comment.authorId) && (
+                      <button
+                        type="button"
+                        aria-label={`Eliminar comentario de ${comment.authorName}`}
+                        className="ml-2 inline-flex text-muted-foreground hover:text-destructive"
+                        onClick={() => onDelete(comment.id)}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    )}
                 </li>
               ))}
             </ul>
@@ -71,7 +98,8 @@ export function PostComments({ postId, comments, open, onAddComment, currentUser
               onClick={() => setShowAll(true)}
               className="mb-2.5 inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-primary transition-colors hover:underline"
             >
-              Ver {hiddenCount} {hiddenCount === 1 ? "comentario restante" : "comentarios restantes"}
+              Ver {hiddenCount}{" "}
+              {hiddenCount === 1 ? "comentario restante" : "comentarios restantes"}
               <ChevronDown className="h-3.5 w-3.5" />
             </button>
           )}
