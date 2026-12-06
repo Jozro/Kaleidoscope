@@ -9,6 +9,7 @@ export interface StudentProfile {
 
 export interface PostComment {
   id: string;
+  authorId?: string;
   authorName: string;
   content: string;
   createdAt: string;

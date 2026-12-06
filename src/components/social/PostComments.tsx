@@ -1,18 +1,23 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ChevronDown, Send } from "lucide-react";
+import { ChevronDown, Send, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MAX_VISIBLE_COMMENTS, getVisibleComments } from "@/data/mockSocialData";
 import { cn } from "@/lib/utils";
+import { canModerate } from "@/lib/social-schemas";
 import type { PostComment } from "@/types/social";
 
 interface PostCommentsProps {
   postId: string;
   comments: PostComment[];
   open: boolean;
-  onAddComment: (postId: string, content: string) => void;
+  currentUserId?: string;
+  role?: string;
+  onDelete?: (id: string) => void;
+  onAddComment: (postId: string, content: string) => void | Promise<void>;
 }
 
-export function PostComments({ postId, comments, open, onAddComment }: PostCommentsProps) {
+export function PostComments({ postId, comments, open, onAddComment, currentUserId, role, onDelete }: PostCommentsProps) {
+  const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState("");
   const [showAll, setShowAll] = useState(false);
   const canSubmit = draft.trim().length > 0;
@@ -24,11 +29,11 @@ export function PostComments({ postId, comments, open, onAddComment }: PostComme
     if (!open) setShowAll(false);
   }, [open]);
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!canSubmit) return;
-    onAddComment(postId, draft);
-    setDraft("");
+    setBusy(true);
+    try { await onAddComment(postId, draft); setDraft(""); } catch { /* The feed displays the error and retains this draft. */ } finally { setBusy(false); }
   }
 
   return (
@@ -50,6 +55,7 @@ export function PostComments({ postId, comments, open, onAddComment }: PostComme
                 >
                   <span className="font-semibold text-foreground">{comment.authorName}</span>{" "}
                   <span className="text-foreground/85">{comment.content}</span>
+                  {onDelete && currentUserId && comment.authorId && canModerate(role ?? "STUDENT", currentUserId, comment.authorId) && <button type="button" aria-label={`Eliminar comentario de ${comment.authorName}`} className="ml-2 inline-flex text-muted-foreground hover:text-destructive" onClick={() => onDelete(comment.id)}><Trash2 className="h-3 w-3" /></button>}
                 </li>
               ))}
             </ul>
@@ -88,6 +94,8 @@ export function PostComments({ postId, comments, open, onAddComment }: PostComme
             <input
               id={`comment-input-${postId}`}
               type="text"
+              maxLength={1000}
+              disabled={busy}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder="Escribe un comentario..."
@@ -97,7 +105,7 @@ export function PostComments({ postId, comments, open, onAddComment }: PostComme
               type="submit"
               variant="secondary"
               size="sm"
-              disabled={!canSubmit}
+              disabled={!canSubmit || busy}
               aria-label="Publicar comentario"
               className="h-8 px-3 text-xs"
             >

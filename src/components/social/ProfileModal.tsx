@@ -10,21 +10,24 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { getInitials } from "@/data/mockSocialData";
+import { usePrivateImage } from "@/hooks/use-private-image";
 import type { StudentProfile } from "@/types/social";
 
 interface ProfileModalProps {
   student: StudentProfile;
   open: boolean;
+  onEdit?: () => void;
   onOpenChange: (open: boolean) => void;
 }
 
-export function ProfileModal({ student, open, onOpenChange }: ProfileModalProps) {
+export function ProfileModal({ student, open, onOpenChange, onEdit }: ProfileModalProps) {
+  const avatarUrl = usePrivateImage(student.avatarUrl);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-card sm:max-w-md">
         <DialogHeader className="items-center text-center sm:items-center sm:text-center">
           <Avatar className="h-20 w-20 ring-2 ring-border">
-            <AvatarImage src={student.avatarUrl} alt={student.fullName} className="object-cover" />
+            <AvatarImage src={avatarUrl} alt={student.fullName} className="object-cover" />
             <AvatarFallback className="text-lg font-semibold text-foreground">
               {getInitials(student.fullName)}
             </AvatarFallback>
@@ -62,6 +65,7 @@ export function ProfileModal({ student, open, onOpenChange }: ProfileModalProps)
         </dl>
 
         <DialogFooter className="mt-2 sm:justify-end">
+          {onEdit && <Button type="button" onClick={onEdit}>Editar perfil</Button>}
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
             Cerrar
           </Button>

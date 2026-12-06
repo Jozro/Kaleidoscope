@@ -2,6 +2,7 @@ import { IdCard, User } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { getInitials } from "@/data/mockSocialData";
+import { usePrivateImage } from "@/hooks/use-private-image";
 import type { StudentProfile } from "@/types/social";
 
 interface ProfileSidebarCardProps {
@@ -10,6 +11,7 @@ interface ProfileSidebarCardProps {
 }
 
 export function ProfileSidebarCard({ student, onOpenProfile }: ProfileSidebarCardProps) {
+  const avatarUrl = usePrivateImage(student.avatarUrl);
   return (
     <aside aria-label="Perfil del estudiante" className="surface-card p-4">
       <button
@@ -18,7 +20,7 @@ export function ProfileSidebarCard({ student, onOpenProfile }: ProfileSidebarCar
         className="group flex w-full cursor-pointer items-center gap-3 text-left lg:flex-col lg:items-start lg:gap-3"
       >
         <Avatar className="h-12 w-12 ring-2 ring-border transition-all group-hover:ring-primary/40 lg:h-14 lg:w-14">
-          <AvatarImage src={student.avatarUrl} alt={student.fullName} className="object-cover" />
+          <AvatarImage src={avatarUrl} alt={student.fullName} className="object-cover" />
           <AvatarFallback className="text-sm font-medium text-foreground">
             {getInitials(student.fullName)}
           </AvatarFallback>

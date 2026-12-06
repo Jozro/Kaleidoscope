@@ -1,18 +1,25 @@
 import { useState } from "react";
-import { ChevronDown, Heart, MessageCircle } from "lucide-react";
+import { ChevronDown, Heart, MessageCircle, Trash2, ImageMinus } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PostComments } from "@/components/social/PostComments";
 import { formatPostTimestamp, getInitials } from "@/data/mockSocialData";
 import { cn } from "@/lib/utils";
+import { usePrivateImage } from "@/hooks/use-private-image";
+import { canModerate } from "@/lib/social-schemas";
 import type { Post } from "@/types/social";
 
 interface PostCardProps {
   post: Post;
-  onToggleLike: (postId: string) => void;
-  onAddComment: (postId: string, content: string) => void;
+  currentUserId?: string;
+  role?: string;
+  onDelete?: (id: string, kind: "post" | "comment" | "photo") => void;
+  onToggleLike: (postId: string) => void | Promise<void>;
+  onAddComment: (postId: string, content: string) => void | Promise<void>;
 }
 
-export function PostCard({ post, onToggleLike, onAddComment }: PostCardProps) {
+export function PostCard({ post, onToggleLike, onAddComment, currentUserId, role, onDelete }: PostCardProps) {
+  const avatarUrl = usePrivateImage(post.authorAvatarUrl);
+  const imageUrl = usePrivateImage(post.imageUrl);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const formattedDate = formatPostTimestamp(post.createdAt);
   const commentCount = post.comments.length;
@@ -21,7 +28,7 @@ export function PostCard({ post, onToggleLike, onAddComment }: PostCardProps) {
     <article className="surface-card p-4 sm:p-5">
       <header className="flex items-center gap-3">
         <Avatar className="h-10 w-10 shrink-0">
-          <AvatarImage src={post.authorAvatarUrl} alt={post.authorName} className="object-cover" />
+          <AvatarImage src={avatarUrl} alt={post.authorName} className="object-cover" />
           <AvatarFallback className="text-xs font-medium text-foreground">
             {getInitials(post.authorName)}
           </AvatarFallback>
@@ -32,6 +39,7 @@ export function PostCard({ post, onToggleLike, onAddComment }: PostCardProps) {
             {formattedDate}
           </time>
         </div>
+        {onDelete && currentUserId && canModerate(role ?? "STUDENT", currentUserId, post.authorId) && <button type="button" aria-label="Eliminar publicación" className="ml-auto shrink-0 text-muted-foreground hover:text-destructive" onClick={() => onDelete(post.id, "post")}><Trash2 className="h-4 w-4" /></button>}
       </header>
 
       {post.content && (
@@ -43,7 +51,7 @@ export function PostCard({ post, onToggleLike, onAddComment }: PostCardProps) {
       {post.imageUrl && (
         <div className="mt-3.5 overflow-hidden rounded-lg border border-border/70 bg-muted/30">
           <img
-            src={post.imageUrl}
+            src={imageUrl}
             alt={`Fotografía publicada por ${post.authorName}`}
             className="max-h-[460px] w-full object-cover"
             loading="lazy"
@@ -92,10 +100,15 @@ export function PostCard({ post, onToggleLike, onAddComment }: PostCardProps) {
         </button>
       </div>
 
+      {role === "ADMIN" && post.imageUrl && onDelete && <button type="button" className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive" onClick={() => onDelete(post.id, "photo")}><ImageMinus className="h-3.5 w-3.5" />Eliminar fotografía</button>}
+
       <PostComments
         postId={post.id}
         comments={post.comments}
         open={commentsOpen}
+        {...(currentUserId ? {currentUserId} : {})}
+        {...(role ? {role} : {})}
+        {...(onDelete ? {onDelete: (id: string) => onDelete(id, "comment")} : {})}
         onAddComment={onAddComment}
       />
     </article>

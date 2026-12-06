@@ -3,14 +3,18 @@ import { ImagePlus, X } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { getInitials } from "@/data/mockSocialData";
+import { usePrivateImage } from "@/hooks/use-private-image";
+import { postSchema, safeError } from "@/lib/social-schemas";
 import type { StudentProfile } from "@/types/social";
 
 interface PostComposerProps {
   student: StudentProfile;
-  onPublish: (content: string, imageUrl?: string) => void;
+  onPublish: (content: string, imageUrl?: string) => void | Promise<void>;
 }
 
 export function PostComposer({ student, onPublish }: PostComposerProps) {
+  const avatarUrl = usePrivateImage(student.avatarUrl);
+  const [busy, setBusy] = useState(false);
   const [content, setContent] = useState("");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -22,8 +26,8 @@ export function PostComposer({ student, onPublish }: PostComposerProps) {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setError("Selecciona un archivo de imagen válido.");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setError("Usa JPG, PNG o WebP de hasta 5 MB.");
       return;
     }
 
@@ -44,17 +48,18 @@ export function PostComposer({ student, onPublish }: PostComposerProps) {
     }
   }
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!canPublish) {
       setError("Escribe un mensaje o adjunta una fotografía antes de publicar.");
       return;
     }
 
-    onPublish(content, imagePreview ?? undefined);
-    setContent("");
-    handleRemoveImage();
-    setError(null);
+    const parsed = postSchema.safeParse({content, ...(imagePreview ? {photo:imagePreview} : {})});
+    if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Revisa tu publicación."); return; }
+    setBusy(true);
+    try { await onPublish(content, imagePreview ?? undefined); setContent(""); handleRemoveImage(); setError(null); }
+    catch (e) { setError(safeError(e)); } finally { setBusy(false); }
   }
 
   return (
@@ -62,7 +67,7 @@ export function PostComposer({ student, onPublish }: PostComposerProps) {
       <form onSubmit={handleSubmit}>
         <div className="flex items-start gap-3">
           <Avatar className="mt-0.5 h-9 w-9 shrink-0">
-            <AvatarImage src={student.avatarUrl} alt={student.fullName} className="object-cover" />
+            <AvatarImage src={avatarUrl} alt={student.fullName} className="object-cover" />
             <AvatarFallback className="text-xs font-medium text-foreground">
               {getInitials(student.fullName)}
             </AvatarFallback>
@@ -75,6 +80,8 @@ export function PostComposer({ student, onPublish }: PostComposerProps) {
             <textarea
               id="new-post-content"
               rows={3}
+              maxLength={5000}
+              disabled={busy}
               value={content}
               onChange={(event) => {
                 setContent(event.target.value);
@@ -126,8 +133,8 @@ export function PostComposer({ student, onPublish }: PostComposerProps) {
                 </Button>
               </div>
 
-              <Button type="submit" size="sm" disabled={!canPublish} className="h-8 px-4 text-xs">
-                Publicar
+              <Button type="submit" size="sm" disabled={!canPublish || busy} className="h-8 px-4 text-xs">
+                {busy ? "Publicando…" : "Publicar"}
               </Button>
             </div>
           </div>
