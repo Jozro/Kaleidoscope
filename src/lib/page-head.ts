@@ -1,7 +1,7 @@
-import { institution } from "./social-schemas";
+import { appName, appDescription } from "./app-brand";
 export function pageHead(title: string) {
-  const text = `${title} — ${institution}`;
-  const description = `Red social educativa privada de la ${institution}.`;
+  const text = `${title} — ${appName}`;
+  const description = appDescription;
   return {
     meta: [
       { title: text },

@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { InstitutionHeader } from "./InstitutionHeader";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  institution,
   isGuardian,
   loginSchema,
   profileLabels,
@@ -158,12 +157,6 @@ export function AuthForm() {
                         </select>
                       </div>
                     )}
-                    <div>
-                      <label htmlFor="auth-institution" className="text-sm font-medium">
-                        Institución educativa
-                      </label>
-                      <Input id="auth-institution" value={institution} readOnly className="mt-1.5" />
-                    </div>
                   </>
                 )}
                 <Field

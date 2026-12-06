@@ -40,3 +40,6 @@ use the editor.
 - Store feed data in Cloud only; mockSocialData is legacy demo/test data and formatting helpers, not the live feed source.
 - Feed and user-list paging use URL search state and scoped Query keys to preserve navigation and avoid cross-account cached data.
 - RLS helper SECURITY DEFINER functions are intentionally authenticated-only, read-only, fixed-search-path checks to avoid recursive policies; no anonymous access.
+
+- Public brand strings live in app-brand.ts; keep internal institutional associations untouched and never render them.
+- ThemeProvider at the root uses the existing auth subscription, owner-only user_preferences for cross-device persistence, and a theme-only cookie for signed-out continuity; themes never control permissions.

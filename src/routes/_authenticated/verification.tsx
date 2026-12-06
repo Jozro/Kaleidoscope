@@ -310,7 +310,6 @@ function ReviewDialog({
             <Detail label="School ID" value={request.schoolId} />
           )}
           {relation && <Detail label="Relación" value={relationLabels[relation]} />}
-          <Detail label="Institución educativa" value={request.institution} />
           <Detail
             label="Fecha de registro"
             value={new Date(request.createdAt).toLocaleString("es-CO")}

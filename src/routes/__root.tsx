@@ -10,6 +10,8 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { ThemeProvider } from "@/components/social/ThemeProvider";
+import { appName, appDescription } from "@/lib/app-brand";
 import { RecoveryContext } from "@/lib/recovery-context";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -81,20 +83,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Institución Educativa Normal Superior Montes de María — Red social" },
+      { title: appName },
       {
         name: "description",
-        content:
-          "Red social educativa privada de la Institución Educativa Normal Superior Montes de María.",
+        content: appDescription,
       },
       {
         property: "og:title",
-        content: "Institución Educativa Normal Superior Montes de María — Red social",
+        content: appName,
       },
       {
         property: "og:description",
-        content:
-          "Red social educativa privada de la Institución Educativa Normal Superior Montes de María.",
+        content: appDescription,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -137,10 +137,12 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const [recovery, setRecovery] = useState(false);
+  const [themeUserId, setThemeUserId] = useState<string | null>(null);
   useEffect(() => {
     if (new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery")
       setRecovery(true);
-    const { data } = supabase.auth.onAuthStateChange((event) => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      setThemeUserId(session?.user.id ?? null);
       if (event === "PASSWORD_RECOVERY") {
         setRecovery(true);
         return;
@@ -161,11 +163,13 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <RecoveryContext.Provider value={recovery}>
-        <Outlet />
-      </RecoveryContext.Provider>
-      <Toaster />
+      <ThemeProvider userId={themeUserId}>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <RecoveryContext.Provider value={recovery}>
+          <Outlet />
+        </RecoveryContext.Provider>
+        <Toaster />
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

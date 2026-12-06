@@ -4,9 +4,11 @@ import { getAccount } from "@/lib/social.functions";
 import { InstitutionHeader } from "@/components/social/InstitutionHeader";
 import { Button } from "@/components/ui/button";
 import { profileLabels, statusLabels } from "@/lib/social-schemas";
+import { pageHead } from "@/lib/page-head";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
+  head: () => pageHead("Acceso"),
   beforeLoad: async () => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/auth" });
@@ -32,12 +34,12 @@ function AccessLayout() {
   const a = Route.useLoaderData();
   if (a.status === "approved" && !a.blocked) return <Outlet />;
   const message = a.blocked
-    ? "Tu cuenta está bloqueada. Contacta con la institución para revisar tu acceso."
+    ? "Tu cuenta está bloqueada. Contacta con la administración de Aula Conecta para revisar tu acceso."
     : a.status === "pending"
       ? "Tu cuenta está pendiente de verificación. Un administrador de Aula Conecta debe revisar y aprobar tu perfil antes de que puedas acceder al contenido de la comunidad"
       : a.status === "rejected"
-        ? "Tu solicitud de acceso fue rechazada. Contacta con la institución si necesitas revisarla."
-        : "Tu cuenta está suspendida. Contacta con la institución para revisar tu acceso.";
+        ? "Tu solicitud de acceso fue rechazada. Contacta con la administración de Aula Conecta si necesitas revisarla."
+        : "Tu cuenta está suspendida. Contacta con la administración de Aula Conecta para revisar tu acceso.";
   return (
     <div className="min-h-screen bg-background">
       <InstitutionHeader />

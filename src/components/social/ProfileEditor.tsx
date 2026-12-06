@@ -106,10 +106,6 @@ export function ProfileEditor({
             </label>
           )}
           <label className="block text-sm">
-            Institución educativa
-            <Input value={student.institution} readOnly className="mt-2" />
-          </label>
-          <label className="block text-sm">
             Fotografía de perfil
             <input
               className="mt-2 block max-w-full text-xs"

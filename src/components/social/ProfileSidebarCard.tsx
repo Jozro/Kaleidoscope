@@ -34,7 +34,7 @@ export function ProfileSidebarCard({ student, onOpenProfile }: ProfileSidebarCar
           <p className="mt-1.5 text-xs font-medium text-primary">
             {profileLabels[student.profileType]}
           </p>
-          {student.profileType === "student" && (
+          {student.schoolId && (
             <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <IdCard className="h-3.5 w-3.5 shrink-0 text-muted-foreground/80" />
               <span className="truncate font-medium text-foreground/80">{student.schoolId}</span>

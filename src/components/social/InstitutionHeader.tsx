@@ -1,6 +1,6 @@
 import { GraduationCap } from "lucide-react";
 import type { ReactNode } from "react";
-import { institution } from "@/lib/social-schemas";
+import { appName } from "@/lib/app-brand";
 export function InstitutionHeader({ children }: { children?: ReactNode }) {
   return (
     <header className="sticky top-0 z-30 border-b border-border/80 bg-card/90 backdrop-blur-sm">
@@ -9,7 +9,7 @@ export function InstitutionHeader({ children }: { children?: ReactNode }) {
           <GraduationCap className="h-4 w-4" />
         </span>
         <h1 className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight sm:text-[15px]">
-          {institution}
+          {appName}
         </h1>
         {children}
       </div>

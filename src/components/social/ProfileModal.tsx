@@ -1,4 +1,4 @@
-import { Building2, IdCard, AtSign, UserRound, UsersRound } from "lucide-react";
+import { IdCard, AtSign, UserRound, UsersRound } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +12,7 @@ import {
 import { getInitials } from "@/data/mockSocialData";
 import { usePrivateImage } from "@/hooks/use-private-image";
 import { isGuardian, profileLabels, relationLabels } from "@/lib/social-schemas";
+import { ThemeToggle } from "./ThemeToggle";
 import type { StudentProfile } from "@/types/social";
 
 interface ProfileModalProps {
@@ -26,7 +27,7 @@ export function ProfileModal({ student, open, onOpenChange, onEdit }: ProfileMod
   const relation = student.relationWithStudent as keyof typeof relationLabels | null;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-card sm:max-w-md">
+      <DialogContent className="bg-card dark:bg-popover sm:max-w-md">
         <DialogHeader className="items-center text-center sm:items-center sm:text-center">
           <Avatar className="h-20 w-20 ring-2 ring-border">
             <AvatarImage src={avatarUrl} alt={student.fullName} className="object-cover" />
@@ -42,16 +43,28 @@ export function ProfileModal({ student, open, onOpenChange, onEdit }: ProfileMod
           </DialogDescription>
         </DialogHeader>
         <dl className="mt-2 divide-y divide-border/80 rounded-lg border border-border/80 bg-muted/40">
-          <Row icon={<AtSign className="h-4 w-4" />} label="Nombre de usuario" value={student.username} />
-          <Row icon={<UserRound className="h-4 w-4" />} label="Tipo de perfil" value={profileLabels[student.profileType]} />
-          {student.profileType === "student" && student.schoolId && (
+          <Row
+            icon={<AtSign className="h-4 w-4" />}
+            label="Nombre de usuario"
+            value={student.username}
+          />
+          <Row
+            icon={<UserRound className="h-4 w-4" />}
+            label="Tipo de perfil"
+            value={profileLabels[student.profileType]}
+          />
+          {student.schoolId && (
             <Row icon={<IdCard className="h-4 w-4" />} label="School ID" value={student.schoolId} />
           )}
           {isGuardian(student.profileType) && relation && (
-            <Row icon={<UsersRound className="h-4 w-4" />} label="Relación" value={relationLabels[relation]} />
+            <Row
+              icon={<UsersRound className="h-4 w-4" />}
+              label="Relación"
+              value={relationLabels[relation]}
+            />
           )}
-          <Row icon={<Building2 className="h-4 w-4" />} label="Institución" value={student.institution} />
         </dl>
+        <ThemeToggle />
         <DialogFooter className="mt-2 sm:justify-end">
           {onEdit && (
             <Button type="button" onClick={onEdit}>
