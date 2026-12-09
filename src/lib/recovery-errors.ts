@@ -1,4 +1,4 @@
-export type ResetErrorKind = "weak" | "same" | "invalid" | "rate" | "other";
+export type ResetErrorKind = "weak" | "same" | "invalid" | "blocked" | "rate" | "other";
 
 /** Classifies an auth error from updateUser on the reset page. */
 export function classifyResetError(err: {
@@ -8,6 +8,7 @@ export function classifyResetError(err: {
 }): ResetErrorKind {
   const code = err.code ?? "";
   const msg = (err.message ?? "").toLowerCase();
+  if (code === "user_banned") return "blocked";
   if (code === "weak_password" || msg.includes("weak")) return "weak";
   if (code === "same_password" || msg.includes("different from the old")) return "same";
   if (code === "over_request_rate_limit" || err.status === 429) return "rate";
@@ -25,6 +26,7 @@ export function classifyResetError(err: {
 export const resetErrorMessages: Record<ResetErrorKind, string> = {
   weak: "Esta contraseña es muy común o aparece en filtraciones conocidas. Elige una más difícil de adivinar (combina palabras, números y símbolos).",
   same: "La nueva contraseña debe ser distinta de la anterior.",
+  blocked: "Esta cuenta está suspendida o bloqueada. Pide a un administrador que la reactive.",
   invalid: "El enlace no es válido o ha caducado. Solicita uno nuevo.",
   rate: "Demasiados intentos seguidos. Espera un minuto e inténtalo de nuevo.",
   other: "No se pudo actualizar la contraseña. Inténtalo de nuevo.",

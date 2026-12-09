@@ -77,6 +77,7 @@ function Reset() {
       if (error) {
         const kind = classifyResetError(error);
         if (kind === "invalid") setState("invalid");
+        else if (kind === "blocked") setState("blocked");
         else setMessage(resetErrorMessages[kind]);
         return;
       }

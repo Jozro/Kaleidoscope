@@ -13,6 +13,7 @@ import {
   signupSchema,
 } from "@/lib/social-schemas";
 import { PROFILE_ROLES, type ProfileRole } from "@/types/social";
+import { classifyLinkError, readLinkError } from "@/lib/recovery-errors";
 
 const inputClass =
   "mt-1.5 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring";
@@ -27,6 +28,16 @@ export function AuthForm() {
   const router = useRouter();
   const qc = useQueryClient();
   useEffect(() => {
+    // An email link (e.g. sign-up confirmation) that Auth rejected lands here with error params.
+    const linkError = readLinkError(window.location.hash, window.location.search);
+    if (linkError) {
+      window.history.replaceState(null, "", window.location.pathname);
+      setMessage(
+        classifyLinkError(linkError) === "blocked"
+          ? "Esta cuenta está suspendida o bloqueada. Pide a un administrador que la reactive."
+          : "El enlace del correo no es válido, ya se usó o caducó. Si es de confirmación, inicia sesión o regístrate de nuevo para recibir otro.",
+      );
+    }
     let live = true;
     void supabase.auth.getUser().then(({ data }) => {
       if (!live) return;
@@ -74,6 +85,12 @@ export function AuthForm() {
       } else {
         const d = loginSchema.parse(values);
         const { error } = await supabase.auth.signInWithPassword(d);
+        if (error?.code === "user_banned") {
+          setMessage(
+            "Esta cuenta está suspendida o bloqueada. Pide a un administrador que la reactive.",
+          );
+          return;
+        }
         if (error) {
           setMessage(
             "No se pudo iniciar sesión. Revisa tus datos, confirma tu correo o consulta el estado de tu cuenta.",

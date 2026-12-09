@@ -28,3 +28,9 @@ describe("reset link errors", () => {
     expect(classifyLinkError("otp_expired")).toBe("expired");
   });
 });
+
+describe("saving a new password on a suspended account", () => {
+  it("is reported as a blocked account, not an expired link", () => {
+    expect(classifyResetError({ code: "user_banned", status: 403 })).toBe("blocked");
+  });
+});
