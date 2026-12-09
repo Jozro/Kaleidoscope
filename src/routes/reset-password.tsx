@@ -5,7 +5,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { InstitutionHeader } from "@/components/social/InstitutionHeader";
 import { RecoveryContext } from "@/lib/recovery-context";
-import { classifyResetError, readLinkError, resetErrorMessages } from "@/lib/recovery-errors";
+import {
+  classifyLinkError,
+  classifyResetError,
+  readLinkError,
+  resetErrorMessages,
+} from "@/lib/recovery-errors";
 import { pageHead } from "@/lib/page-head";
 
 export const Route = createFileRoute("/reset-password")({
@@ -13,7 +18,7 @@ export const Route = createFileRoute("/reset-password")({
   component: Reset,
 });
 
-type State = "checking" | "ready" | "invalid" | "done";
+type State = "checking" | "ready" | "invalid" | "blocked" | "done";
 
 function Reset() {
   const recovery = useContext(RecoveryContext);
@@ -22,10 +27,11 @@ function Reset() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (readLinkError(window.location.hash, window.location.search)) {
+    const linkError = readLinkError(window.location.hash, window.location.search);
+    if (linkError) {
       // Clear the error params so a reload starts clean.
       window.history.replaceState(null, "", window.location.pathname);
-      setState("invalid");
+      setState(classifyLinkError(linkError) === "blocked" ? "blocked" : "invalid");
       return;
     }
     const hashSaysRecovery =
@@ -125,10 +131,22 @@ function Reset() {
             <div className="mt-4 space-y-4 text-sm">
               <p>
                 Este enlace no es válido, ya se usó o caducó. Si pediste varios, solo funciona el
-                del correo más reciente.
+                del correo más reciente. Algunos programas de correo o antivirus abren los enlaces
+                por su cuenta antes que tú; si pasa, pide uno nuevo y ábrelo enseguida.
               </p>
               <Button asChild>
                 <Link to="/forgot-password">Solicitar un enlace nuevo</Link>
+              </Button>
+            </div>
+          )}
+          {state === "blocked" && (
+            <div className="mt-4 space-y-4 text-sm">
+              <p>
+                No puedes cambiar la contraseña porque esta cuenta está suspendida o bloqueada.
+                Pide a un administrador que la reactive y vuelve a solicitar el enlace.
+              </p>
+              <Button asChild variant="outline">
+                <Link to="/auth">Volver al acceso</Link>
               </Button>
             </div>
           )}

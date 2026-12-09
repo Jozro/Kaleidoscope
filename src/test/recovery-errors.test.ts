@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { classifyResetError, readLinkError } from "@/lib/recovery-errors";
+import { classifyLinkError, classifyResetError, readLinkError } from "@/lib/recovery-errors";
 
 describe("password reset errors", () => {
   it("a weak password is not reported as an expired link", () => {
@@ -17,5 +17,14 @@ describe("password reset errors", () => {
   it("detects expired link params in the hash", () => {
     expect(readLinkError("#error=access_denied&error_code=otp_expired", "")).toBe("otp_expired");
     expect(readLinkError("#access_token=x&type=recovery", "")).toBeNull();
+  });
+});
+
+describe("reset link errors", () => {
+  it("a suspended or blocked account is not told its link expired", () => {
+    expect(classifyLinkError("user_banned")).toBe("blocked");
+  });
+  it("a used or expired link is reported as expired", () => {
+    expect(classifyLinkError("otp_expired")).toBe("expired");
   });
 });

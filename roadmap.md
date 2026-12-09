@@ -22,3 +22,7 @@
 - [ ] Cambio seguro de roles ajenos por administradores, confirmación, datos condicionales e historial.
 - [ ] Pruebas de autorización, conservación de datos y pantalla de administración.
 - [ ] Conservar y comprobar las funciones existentes de moderación y administración.
+
+# Recuperación de contraseña
+- [x] Distinguir cuenta suspendida o bloqueada de enlace caducado en la pantalla de nueva contraseña.
+- [ ] Probar con un correo real desde la app publicada (requiere abrir el enlace del correo).

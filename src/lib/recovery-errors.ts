@@ -36,3 +36,10 @@ export function readLinkError(hash: string, search: string): string | null {
   const s = new URLSearchParams(search.replace(/^\?/, ""));
   return h.get("error_code") || h.get("error") || s.get("error_code") || s.get("error") || null;
 }
+
+export type LinkErrorKind = "blocked" | "expired";
+
+/** Maps the error code Auth puts on the reset link to what the user should be told. */
+export function classifyLinkError(code: string): LinkErrorKind {
+  return code === "user_banned" ? "blocked" : "expired";
+}
